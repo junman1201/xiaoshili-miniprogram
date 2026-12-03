@@ -43,8 +43,8 @@ export function loadBootstrap(force = false) {
       appState.services = data.services.map(item => ({...item,image:assetUrl(item.image)}));
       appState.activities = (data.activities || []).map(item => ({...item,poster:assetUrl(item.poster)}));
       appState.activitySettings = data.activitySettings || {};
-      if (Array.isArray(data.products))
-        applyProductPayload({ products: data.products, settings: data.productSettings });
+      // 产品状态（列表、上下架、栏目设置）只由 /products 接口写入，
+      // bootstrap 里即使带了 products 也不写，避免两个入口互相覆盖。
       appState.loadedAt = Date.now();
       appState.categories = data.categories;
       appState.loaded = true;
