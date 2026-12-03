@@ -8,7 +8,6 @@ const tempDirectory = fs.mkdtempSync(
   path.join(os.tmpdir(), "xiaoshili-member-test-"),
 );
 process.env.DB_PATH = path.join(tempDirectory, "test.db");
-process.env.MEITUAN_MODE = "demo";
 delete process.env.MOONSHOT_API_KEY;
 delete process.env.DASHSCOPE_API_KEY;
 let server;
@@ -85,7 +84,7 @@ test("完善资料、免费入会、50 积分和重复入会幂等", async () =>
   assert.equal(profile.body.data.level.name, "新朋友");
 });
 
-test("权益领取幂等、凭证查询、跨店核销越权和正常使用", async () => {
+test("权益领取幂等、领取记录可查，权益核销接口已下线", async () => {
   const admin = await api("/auth/staff", {
     method: "POST",
     body: { username: "admin", password: "Xsl@2026" },
@@ -111,59 +110,60 @@ test("权益领取幂等、凭证查询、跨店核销越权和正常使用", as
     body: { storeId: 1 },
   });
   assert.equal(duplicate.status, 400);
-  const denied = await api(`/admin/benefits/${claimId}/use`, {
-    method: "POST",
-    token: storeToken,
-    body: {},
-  });
-  assert.equal(denied.status, 404);
-  const used = await api(`/admin/benefits/${claimId}/use`, {
-    method: "POST",
-    token: adminToken,
-    body: {},
-  });
-  assert.equal(used.status, 200);
-  const secondUse = await api(`/admin/benefits/${claimId}/use`, {
-    method: "POST",
-    token: adminToken,
-    body: {},
-  });
-  assert.equal(secondUse.status, 400);
+  // 跨店越权与正常核销都已下线：一律 410，且不改变领取记录状态
+  for (const token of [storeToken, adminToken]) {
+    const retired = await api(`/admin/benefits/${claimId}/use`, {
+      method: "POST",
+      token,
+      body: {},
+    });
+    assert.equal(retired.status, 410);
+    assert.equal(retired.body.error.code, "FEATURE_RETIRED");
+  }
+  const claims = await api("/admin/benefits", { token: adminToken });
+  const stored = claims.body.data.find((item) => item.id === claimId);
+  assert.equal(stored.status, "claimed");
+  assert.equal(stored.used_at, null);
 });
 
-test("会员消费积分、撤销冲正和后台积分调整均留痕", async () => {
-  const code = `MEMBER${Date.now()}`.slice(0, 20);
-  const redeemed = await api("/admin/coupons/redeem", {
+test("后台积分调整留痕，旧核销接口不再产生消费与积分记录", async () => {
+  let profile = await api("/member", { token: userToken });
+  const userId = profile.body.data.user.id;
+  assert.equal(profile.body.data.user.points, 50);
+  assert.equal(profile.body.data.visitCount, 0);
+  const adjusted = await api(`/admin/members/${userId}/points`, {
     method: "POST",
     token: adminToken,
-    body: { code, storeId: 1, name: "会员测试", phone, serviceId: 1 },
+    body: { points: 20, note: "会员活动测试奖励" },
   });
-  assert.equal(redeemed.status, 201);
-  let profile = await api("/member", { token: userToken });
-  assert.equal(profile.body.data.user.points, 448);
-  assert.equal(profile.body.data.visitCount, 1);
-  const adjusted = await api(
-    `/admin/members/${profile.body.data.user.id}/points`,
-    {
+  assert.equal(adjusted.status, 201);
+  profile = await api("/member", { token: userToken });
+  assert.equal(profile.body.data.user.points, 70);
+  // 验券、核销、撤销、流水查询与导出全部返回 410，不得产生新记录
+  const retiredCalls = [
+    ["/admin/coupons/verify", { code: "TESTCODE", storeId: 1 }],
+    ["/admin/coupons/redeem", { code: "TESTCODE", storeId: 1, phone }],
+    ["/admin/coupons/1/reverse", {}],
+  ];
+  for (const [pathname, body] of retiredCalls) {
+    const result = await api(pathname, {
       method: "POST",
       token: adminToken,
-      body: { points: 20, note: "会员活动测试奖励" },
-    },
-  );
-  assert.equal(adjusted.status, 201);
-  const reversed = await api(
-    `/admin/coupons/${redeemed.body.data.id}/reverse`,
-    { method: "POST", token: adminToken, body: {} },
-  );
-  assert.equal(reversed.status, 200);
+      body,
+    });
+    assert.equal(result.status, 410);
+    assert.equal(result.body.error.code, "FEATURE_RETIRED");
+  }
+  for (const pathname of ["/admin/coupons", "/admin/coupons/export"]) {
+    const result = await api(pathname, { token: adminToken });
+    assert.equal(result.status, 410);
+    assert.equal(result.body.error.code, "FEATURE_RETIRED");
+  }
   profile = await api("/member", { token: userToken });
   assert.equal(profile.body.data.user.points, 70);
   assert.equal(profile.body.data.visitCount, 0);
-  assert.ok(
-    profile.body.data.points.some(
-      (item) => item.type === "reversal" && item.points_change === -398,
-    ),
-  );
+  const dashboard = await api("/admin/dashboard", { token: adminToken });
+  assert.equal(dashboard.body.data.coupons, undefined);
 });
 
 test("宣传禁用词拦截与门店会员数据隔离", async () => {

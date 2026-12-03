@@ -149,9 +149,6 @@ function logout() {
                 }"
               ></i></view
             ><text>{{ data.leads.pending || 0 }}</text></view
-          ><view class="repeat-line"
-            ><text>团购核销金额</text
-            ><text>{{ money(data.coupons.amount) }}</text></view
           ></view
         >
         <view class="dashboard-card card"
@@ -186,12 +183,6 @@ function logout() {
           >
             <AppIcon name="Crown" :size="23" /><text>会员运营</text
             ><text>等级、积分与权益</text></button
-          ><button
-            class="action-item interactive"
-            @click="go('/pages/admin/verify')"
-          >
-            <AppIcon name="ScanLine" :size="23" /><text>到店核销</text
-            ><text>验券与积分累计</text></button
           ><button
             class="action-item interactive"
             @click="go('/pages/admin/leads')"
@@ -364,18 +355,6 @@ function logout() {
 .funnel-row i.amber {
   background: #b5a071;
 }
-.repeat-line {
-  border-top: 1px solid #e8ebe4;
-  margin-top: 17px;
-  padding-top: 14px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-}
-.repeat-line text:last-child {
-  font-size: 16px;
-  color: #536344;
-}
 .trend-chart {
   height: 160px;
   display: flex;
@@ -463,7 +442,7 @@ function logout() {
     grid-template-columns: 1fr 1fr;
   }
   .action-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 </style>

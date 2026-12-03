@@ -20,7 +20,6 @@ const items = [
     icon: "UserRound",
     url: "/pages/admin/members",
   },
-  { id: "verify", label: "核销", icon: "ScanLine", url: "/pages/admin/verify" },
   {
     id: "customers",
     label: "客户",

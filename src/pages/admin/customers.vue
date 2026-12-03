@@ -120,7 +120,7 @@ const totalVisits = computed(() =>
         v-else
         icon="UsersRound"
         title="没有找到客户"
-        description="线索到店或券核销后会自动建立客户档案。"
+        description="咨询到店或补录消费记录后会自动建立客户档案。"
       />
     </view>
     <view v-if="detail" class="drawer-mask" @click.self="close"

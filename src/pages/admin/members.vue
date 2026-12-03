@@ -64,26 +64,6 @@ async function savePoints() {
     saving.value = false;
   }
 }
-function useBenefit(item) {
-  uni.showModal({
-    title: "核销会员权益",
-    content: `${item.name} · ${benefitNames[item.benefit_code] || item.benefit_code} · ${item.claim_code}`,
-    confirmText: "确认使用",
-    success: async (result) => {
-      if (!result.confirm) return;
-      try {
-        await request(`/admin/benefits/${item.id}/use`, {
-          method: "POST",
-          data: {},
-        });
-        toast("权益已核销", "success");
-        load();
-      } catch (error) {
-        toast(error.message);
-      }
-    },
-  });
-}
 </script>
 
 <template>
@@ -97,10 +77,8 @@ function useBenefit(item) {
         :class="{ active: tab === 'benefits' }"
         @click="tab = 'benefits'"
       >
-        权益核销
-        <text>{{
-          claims.filter((item) => item.status === "claimed").length
-        }}</text>
+        权益记录
+        <text>{{ claims.length }}</text>
       </button></view
     >
     <view class="content member-admin-content">
@@ -192,7 +170,7 @@ function useBenefit(item) {
       </view>
       <view v-else class="benefit-admin-list">
         <view class="benefit-admin-note"
-          >核对会员姓名、权益码与门店后再确认使用。已使用记录永久保留。</view
+          >权益核销已下线，这里只保留历史领取与使用记录，会员权益改为到店介绍展示。</view
         >
         <view v-if="claims.length" class="claim-list"
           ><view v-for="item in claims" :key="item.id" class="claim-card card"
@@ -200,7 +178,7 @@ function useBenefit(item) {
               ><text
                 class="status"
                 :class="item.status === 'used' ? 'arrived' : 'pending'"
-                >{{ item.status === "used" ? "已使用" : "待使用" }}</text
+                >{{ item.status === "used" ? "已使用（历史）" : "已领取" }}</text
               ><text>{{ item.store_name }}</text></view
             ><text class="claim-title">{{
               benefitNames[item.benefit_code] || item.benefit_code
@@ -212,20 +190,14 @@ function useBenefit(item) {
               ><text v-if="item.used_at"
                 >使用于 {{ item.used_at }} · {{ item.operator_name }}</text
               ></view
-            ><button
-              v-if="item.status === 'claimed'"
-              class="primary-button full-button"
-              @click="useBenefit(item)"
-            >
-              确认使用
-            </button></view
+            ></view
           ></view
         >
         <EmptyState
           v-else
           icon="Gift"
-          title="暂无权益凭证"
-          description="会员领取权益后，可在这里完成门店核销。"
+          title="暂无权益记录"
+          description="会员领取权益后会在这里留下记录，仅作历史留存。"
         />
       </view>
     </view>

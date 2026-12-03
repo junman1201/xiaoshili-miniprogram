@@ -133,13 +133,6 @@
           }
         },
         {
-          "path": "verify",
-          "style": {
-            "navigationBarTitleText": "团购核销",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "projects",
           "style": {
             "navigationBarTitleText": "项目管理",

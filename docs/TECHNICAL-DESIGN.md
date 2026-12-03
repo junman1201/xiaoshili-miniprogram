@@ -40,8 +40,8 @@ npm run start
 
 ## 权限与安全
 
-会员、咨询、核销、积分调整和权益使用均由服务端鉴权。门店账号按 `store_id` 隔离，总部可跨店。密码使用 `scrypt`，手机号和外部凭证使用 AES-256-GCM。生产环境需配置随机 `SESSION_SECRET` 和 32 字节 Base64 `DATA_KEY`。
+会员、咨询、积分调整等操作均由服务端鉴权。门店账号按 `store_id` 隔离，总部可跨店。密码使用 `scrypt`，手机号和外部凭证使用 AES-256-GCM。生产环境需配置随机 `SESSION_SECRET` 和 32 字节 Base64 `DATA_KEY`。
 
-## 美团适配
+## 团购核销（已下线）
 
-保留验券、核销、撤销三个动作。未配置正式服务商时只允许 `MEITUAN_MODE=demo`，页面与流水明确标识演示。真实核销不得使用演示结果替代。
+2026-12 起团购核销整体下线：验券、核销、撤销、核销流水查询与导出接口统一返回 `410 FEATURE_RETIRED`，不再写入任何核销、消费或积分记录，美团适配器与 `MEITUAN_*` 环境变量同步移除。`redemptions`、`visits`、`point_transactions`、`benefit_claims` 表保留，仅作历史数据留存与门店删除的历史关联校验；会员权益改为到店介绍展示。

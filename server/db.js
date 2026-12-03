@@ -175,6 +175,8 @@ CREATE TABLE IF NOT EXISTS visits (
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(source_type, source_id)
 );
+-- 团购核销功能已下线（2026-12）。redemptions 表与 visits / point_transactions / benefit_claims
+-- 一律保留，只作为历史数据留存与门店删除的历史关联校验，不再写入任何演示或业务数据。
 CREATE TABLE IF NOT EXISTS redemptions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   coupon_code TEXT NOT NULL,

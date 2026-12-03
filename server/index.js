@@ -12,7 +12,6 @@ import {
   publicUser,
   publicCustomer,
   upsertCustomer,
-  resetCustomerStats,
   parseJson,
 } from "./db.js";
 import {
@@ -35,7 +34,6 @@ import {
   hashToken,
   hashPassword,
 } from "./security.js";
-import { callMeituan } from "./meituan.js";
 import { listRemoteModels, AiError } from "./ai.js";
 import {
   joinMember,
@@ -43,7 +41,6 @@ import {
   claimBenefit,
   addPoints,
   awardVisitPoints,
-  reverseVisitPoints,
   levelForSpend,
 } from "./membership.js";
 import { serviceCategories } from "./catalog.js";
@@ -360,9 +357,6 @@ app.post("/api/events", (req, res) => {
     "member_view",
     "member_join",
     "benefit_claim",
-    "coupon_verify",
-    "coupon_redeem",
-    "coupon_revoke",
   ];
   if (!allowed.includes(req.body.eventName))
     return badRequest(res, "未知埋点事件");
@@ -439,11 +433,6 @@ app.get("/api/admin/dashboard", requireStaff, (req, res) => {
       `SELECT COUNT(*) total,SUM(status='pending') pending,SUM(status='arrived') arrived FROM leads ${condition}`,
     )
     .get(...params);
-  const coupons = db
-    .prepare(
-      `SELECT COUNT(*) total,COALESCE(SUM(CASE WHEN status='redeemed' THEN amount ELSE 0 END),0) amount FROM redemptions ${condition}`,
-    )
-    .get(...params);
   const customerCondition = storeId ? "WHERE c.store_id=?" : "";
   const customers = db
     .prepare(
@@ -491,7 +480,6 @@ app.get("/api/admin/dashboard", requireStaff, (req, res) => {
   res.json({
     data: {
       leads,
-      coupons,
       customers,
       members,
       todayVisits,
@@ -639,201 +627,26 @@ app.post("/api/admin/customers/:id/visits", requireStaff, (req, res) => {
   res.status(201).json({ data: { success: true } });
 });
 
-app.post(
+// 团购核销功能已下线（2026-12）。以下路径保留明确的下线响应，旧客户端不会静默失败，
+// 也不会再写入核销、消费或积分记录；历史数据仍保留在 redemptions 等表中，仅作数据留存。
+function retiredRoute(message) {
+  return (_req, res) =>
+    res.status(410).json({ error: { code: "FEATURE_RETIRED", message } });
+}
+
+for (const pathname of [
+  "/api/admin/coupons",
+  "/api/admin/coupons/export",
   "/api/admin/coupons/verify",
-  requireStaff,
-  asyncRoute(async (req, res) => {
-    const storeId = staffStoreId(req, req.body.storeId);
-    if (!storeId) return badRequest(res, "请选择核销门店");
-    const code = String(req.body.code || "")
-      .trim()
-      .toUpperCase();
-    const local = db
-      .prepare("SELECT * FROM redemptions WHERE coupon_code=?")
-      .get(code);
-    if (local)
-      return badRequest(
-        res,
-        local.status === "redeemed"
-          ? "该券已核销，请勿重复操作"
-          : "该券已有核销记录，请在流水中查看",
-        "DUPLICATE_COUPON",
-      );
-    const result = await callMeituan("verify", { code, storeId });
-    if (!result.valid) return badRequest(res, "该券当前不可核销");
-    res.json({ data: { ...result, storeId } });
-  }),
-);
-
-app.post(
   "/api/admin/coupons/redeem",
-  requireStaff,
-  asyncRoute(async (req, res) => {
-    const storeId = staffStoreId(req, req.body.storeId);
-    const { name = "到店顾客", serviceId = null } = req.body;
-    const phone = cleanPhone(req.body.phone);
-    const code = String(req.body.code || "")
-      .trim()
-      .toUpperCase();
-    if (!storeId || !validPhone(phone))
-      return badRequest(res, "请选择门店并填写客户手机号");
-    const existing = db
-      .prepare("SELECT * FROM redemptions WHERE coupon_code=?")
-      .get(code);
-    if (existing)
-      return res.json({
-        data: { id: existing.id, status: existing.status, duplicated: true },
-      });
-    const verified = await callMeituan("verify", { code, storeId });
-    if (!verified.valid) return badRequest(res, "验券未通过，请重新核验");
-    const redeemed = await callMeituan("redeem", {
-      code,
-      orderNo: verified.orderNo,
-      storeId,
-      idempotencyKey: `${code}:${verified.orderNo}`,
-    });
-    if (!redeemed.success) return badRequest(res, "平台核销未成功");
-    const transaction = db.transaction(() => {
-      const result = db
-        .prepare(
-          `INSERT INTO redemptions(coupon_code,order_no,store_id,service_id,service_name,customer_name,phone_enc,phone_hash,operator_id,amount,status,demo,redeemed_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,'redeemed',?,CURRENT_TIMESTAMP)`,
-        )
-        .run(
-          code,
-          verified.orderNo,
-          storeId,
-          serviceId,
-          verified.serviceName,
-          name,
-          encrypt(phone),
-          hashPhone(phone),
-          req.account.id,
-          verified.amount,
-          verified.demo ? 1 : 0,
-        );
-      upsertCustomer({
-        storeId,
-        name,
-        phone,
-        serviceId,
-        amount: verified.amount,
-        visitDate: today(),
-        source: "meituan",
-        sourceType: "redemption",
-        sourceId: String(result.lastInsertRowid),
-      });
-      awardVisitPoints(
-        hashPhone(phone),
-        verified.amount,
-        "redemption",
-        String(result.lastInsertRowid),
-      );
-      return Number(result.lastInsertRowid);
-    });
-    res.status(201).json({
-      data: { id: transaction(), status: "redeemed", demo: verified.demo },
-    });
-  }),
-);
-
-app.get("/api/admin/coupons", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "r");
-  const rows = db
-    .prepare(
-      `SELECT r.*,s.name store_name,a.name operator_name FROM redemptions r JOIN stores s ON s.id=r.store_id LEFT JOIN accounts a ON a.id=r.operator_id
-    WHERE ${scope.sql} ORDER BY r.id DESC`,
-    )
-    .all(...scope.params);
-  res.json({
-    data: rows.map((row) => ({
-      ...row,
-      phone: maskPhone(decrypt(row.phone_enc)),
-      phone_enc: undefined,
-      phone_hash: undefined,
-    })),
-  });
-});
-
-app.post(
   "/api/admin/coupons/:id/reverse",
-  requireStaff,
-  asyncRoute(async (req, res) => {
-    const scope = scopeCondition(req);
-    const coupon = db
-      .prepare(`SELECT * FROM redemptions WHERE id=? AND ${scope.sql}`)
-      .get(req.params.id, ...scope.params);
-    if (!coupon)
-      return res
-        .status(404)
-        .json({ error: { code: "NOT_FOUND", message: "核销流水不存在" } });
-    if (coupon.status !== "redeemed")
-      return badRequest(res, "该流水已撤销或尚未核销");
-    if (
-      Date.now() -
-        new Date(coupon.redeemed_at.replace(" ", "T") + "Z").getTime() >
-      10 * 60 * 1000
-    )
-      return badRequest(res, "已超过 10 分钟撤销时限，请前往美团商家端处理");
-    const result = await callMeituan("reverse", {
-      code: coupon.coupon_code,
-      orderNo: coupon.order_no,
-      storeId: coupon.store_id,
-    });
-    if (!result.success) return badRequest(res, "平台撤销失败");
-    const transaction = db.transaction(() => {
-      db.prepare(
-        "UPDATE redemptions SET status='reversed',reversed_at=CURRENT_TIMESTAMP WHERE id=?",
-      ).run(coupon.id);
-      db.prepare(
-        "UPDATE visits SET reversed=1 WHERE source_type='redemption' AND source_id=?",
-      ).run(String(coupon.id));
-      const visit = db
-        .prepare(
-          "SELECT customer_id FROM visits WHERE source_type='redemption' AND source_id=?",
-        )
-        .get(String(coupon.id));
-      if (visit) resetCustomerStats(visit.customer_id);
-      reverseVisitPoints("redemption", String(coupon.id));
-    });
-    transaction();
-    res.json({ data: { success: true } });
-  }),
-);
-
-app.get("/api/admin/coupons/export", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "r");
-  const rows = db
-    .prepare(
-      `SELECT r.coupon_code,r.order_no,s.name store_name,r.service_name,r.amount,r.status,r.demo,r.redeemed_at,r.reversed_at FROM redemptions r JOIN stores s ON s.id=r.store_id WHERE ${scope.sql}`,
-    )
-    .all(...scope.params);
-  const escape = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-  const csv =
-    "\ufeff" +
-    [
-      [
-        "券码",
-        "订单号",
-        "门店",
-        "项目",
-        "金额",
-        "状态",
-        "演示",
-        "核销时间",
-        "撤销时间",
-      ]
-        .map(escape)
-        .join(","),
-      ...rows.map((row) => Object.values(row).map(escape).join(",")),
-    ].join("\r\n");
-  res.setHeader("Content-Type", "text/csv; charset=utf-8");
-  res.setHeader(
-    "Content-Disposition",
-    'attachment; filename="redemptions.csv"',
+])
+  app.all(
+    pathname,
+    retiredRoute(
+      "团购核销功能已下线，核销流水查询与导出同步关闭，无法再产生新的核销或撤销记录",
+    ),
   );
-  res.send(csv);
-});
 
 app.get("/api/admin/members", requireStaff, (req, res) => {
   const scope = scopeCondition(req, "c");
@@ -916,22 +729,15 @@ app.get("/api/admin/benefits", requireStaff, (req, res) => {
   });
 });
 
-app.post("/api/admin/benefits/:id/use", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "b");
-  const claim = db
-    .prepare(`SELECT b.* FROM benefit_claims b WHERE b.id=? AND ${scope.sql}`)
-    .get(req.params.id, ...scope.params);
-  if (!claim)
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "权益凭证不存在" } });
-  if (claim.status !== "claimed") return badRequest(res, "该权益已使用");
-  if (claim.expires_on < today()) return badRequest(res, "该权益已过期");
-  db.prepare(
-    "UPDATE benefit_claims SET status='used',used_at=CURRENT_TIMESTAMP,operator_id=? WHERE id=?",
-  ).run(req.account.id, claim.id);
-  res.json({ data: { success: true } });
-});
+// 权益到店核销随团购核销一并下线：保留领取记录查询，但不再允许把凭证标记为已使用。
+app.post("/api/admin/benefits/:id/use", requireStaff, (_req, res) =>
+  res.status(410).json({
+    error: {
+      code: "FEATURE_RETIRED",
+      message: "权益核销功能已下线，会员权益改为介绍展示，历史领取记录仍可查询",
+    },
+  }),
+);
 
 app.get("/api/admin/services", requireStaff, (_req, res) => {
   res.json({
@@ -958,7 +764,7 @@ app.get("/api/admin/stores", requireStaff, (req, res) => {
           .all()
       : [];
   res.json({
-    data: { stores, accounts, meituanMode: process.env.MEITUAN_MODE || "demo" },
+    data: { stores, accounts },
   });
 });
 
