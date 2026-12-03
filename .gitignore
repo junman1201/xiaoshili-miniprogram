@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server/data/*.db*
+server/data/providers.json
+server/data/test-backup/
+server/data/uploads/
+.env
+playwright-report/
+test-results/
+preview-url.txt
