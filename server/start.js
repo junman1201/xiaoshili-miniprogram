@@ -27,7 +27,7 @@ const server = app.listen(port, "0.0.0.0", async () => {
   await QRCode.toFile(path.join(directory, "data", "手机体验二维码.png"), url, {
     width: 640,
     margin: 2,
-    color: { dark: "#173f35", light: "#ffffff" },
+    color: { dark: "#292524", light: "#fffcf8" },
   });
   fs.writeFileSync(path.resolve("preview-url.txt"), `${url}\n`, "utf8");
   console.log(`小室里 V1.1 已启动`);

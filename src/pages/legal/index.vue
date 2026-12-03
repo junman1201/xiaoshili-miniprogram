@@ -57,7 +57,7 @@ function withdraw() {
         >
         <text class="legal-heading">4. 保存与删除</text
         ><text class="legal-paragraph"
-          >会员、咨询和服务记录仅保存实现服务及法定义务所需期限。你可通过门店电话申请查询、更正或删除个人资料。核销等法定留存记录在期限届满后删除或匿名化。</text
+          >会员、咨询和服务记录仅保存实现服务及法定义务所需期限。你可通过门店电话申请查询、更正或删除个人资料。团购核销功能已于 2026 年 12 月下线，此前产生的核销记录按法定留存期限保存，到期后删除或匿名化。</text
         >
         <text class="legal-heading">5. 你的权利</text
         ><text class="legal-paragraph"
@@ -130,16 +130,19 @@ function withdraw() {
   color: var(--muted);
 }
 .legal-title {
+  display: block;
   font-family: "Songti SC", serif;
   font-size: 25px;
   margin: 18px 0 25px;
 }
 .legal-heading {
+  display: block;
   font-size: 14px;
   font-weight: 600;
   margin: 20px 0 9px;
 }
 .legal-paragraph {
+  display: block;
   font-size: 12px;
   line-height: 2;
   color: var(--muted);

@@ -26,7 +26,10 @@ before(async () => {
 });
 after(async () => {
   await new Promise((resolve) => server.close(resolve));
-  fs.rmSync(tempDirectory, { recursive: true, force: true });
+  server.closeAllConnections?.();
+  const { closeDatabase } = await import("./db.js");
+  closeDatabase();
+  fs.rmSync(tempDirectory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 async function api(pathname, { method = "GET", token, body } = {}) {
   const response = await fetch(`${base}${pathname}`, {

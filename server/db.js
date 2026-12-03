@@ -40,6 +40,16 @@ export const db = {
   },
 };
 
+// 测试与脚本用：显式关闭数据库连接，Windows 上未关闭的连接会锁住 .db/.db-wal，
+// 导致临时目录删除时报 EBUSY。
+export function closeDatabase() {
+  try {
+    database.close();
+  } catch {
+    /* 已关闭或连接已失效时忽略 */
+  }
+}
+
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

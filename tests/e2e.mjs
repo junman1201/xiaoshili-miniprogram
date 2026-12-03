@@ -115,14 +115,22 @@ try {
   if (/积分|服务记录|次到店|会员成长/.test(await page.locator('.my-page').innerText())) throw Error('个人中心仍显示旧会员统计');
   await page.locator('.activities-invitation').click();
   await page.locator('.activities-page').waitFor();
-  if (await page.locator('.activity-card').count() !== 3) throw Error('活动主题未完整显示');
+  // 活动页已改版为周年礼遇 coverflow（旧的三张活动主题卡已下线）
+  await page.locator('.anniversary-cover').first().waitFor();
+  const tiers = await page.locator('.anniversary-cover').count();
+  if (tiers !== 4) throw Error(`周年礼遇档位未完整显示，当前 ${tiers} 档`);
+  if (await page.locator('.cover-number').first().innerText() !== '12')
+    throw Error('周年数字未从活动设置读取');
   if (await page.locator('.activity-filters').count()) throw Error('活动页仍显示分类筛选');
-  const salonCard = page.locator('.activity-card').filter({hasText:'芳香放松小聚'});
-  await salonCard.locator('.activity-details-button').click();
-  await page.locator('.activity-details').waitFor();
-  await salonCard.locator('.activity-consult-button').click();
-  await page.waitForURL('**/pages/consult/index?activity=aroma-gathering');
-  if (!(await page.locator('textarea').inputValue()).includes('芳香放松小聚')) throw Error('活动咨询未携带主题');
+  await page.locator('.cover-next').click();
+  await page.locator('.offer-title').filter({ hasText: '20,000' }).waitFor();
+  await page.locator('.offer-consult').first().click();
+  await page.waitForURL('**/pages/consult/index?activity=anniversary-20000');
+  await page.waitForFunction(() => (document.querySelector('textarea')?.value || '').includes('想了解'));
+  const consultNotes = await page.locator('textarea').inputValue();
+  if (!consultNotes.includes('12 周年店庆')) throw Error('活动咨询未携带主题');
+  if (!(await page.locator('.activity-consult-note').innerText()).includes('12 周年店庆'))
+    throw Error('活动咨询未展示活动说明');
   if (await page.getByText('意向项目', {exact:true}).count()) throw Error('活动咨询错误绑定护理项目');
   if (errors.length) throw new Error(`浏览器错误：${errors.join("\n")}`);
   console.log(
