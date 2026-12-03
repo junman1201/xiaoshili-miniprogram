@@ -36,7 +36,7 @@ function open() {
 <style scoped lang="scss">
 
 .service-card { overflow:hidden; background:var(--cream); border:1px solid var(--line); border-radius:2px; }
-.service-image { display:block; width:100%; height:218px; background:var(--ds-bg-warm); }
+.service-image { display:block; width:100%; height:218px; background:var(--color-bg-warm); }
 .service-content { padding:22px; display:flex; flex-direction:column; }
 .service-topline { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:var(--muted); }
 .service-category { color:var(--brand); letter-spacing:1.5px; }

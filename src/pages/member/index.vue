@@ -56,11 +56,11 @@ function stores() { uni.navigateTo({ url: '/pages/stores/index' }); }
 .event-card image{width:100%}.event-card button{margin-top:20px;padding:0 24px}.contact-copy{white-space:pre-line}
 .activities-page { background:var(--paper); color:var(--ink); }
 .activities-content { max-width:680px; padding:0 24px 32px; }
-.activity-contact { padding:28px 24px; background:var(--ds-bg-warm); border:1px solid var(--line); }
+.activity-contact { padding:28px 24px; background:var(--color-bg-warm); border:1px solid var(--line); }
 .contact-title { display:block; font-family:var(--font-display); font-size:24px; margin-top:12px; }
 .contact-copy { display:block; margin-top:12px; font-size:12px; color:var(--muted); line-height:1.9; }
 .store-choice { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; border-top:1px solid var(--line); margin-top:20px; font-size:13px; color:var(--brand); }
 .store-choice text { flex:1; text-align:left; color:var(--ink); }
-.retry-button { font-size:12px; color:var(--ds-amber-deep); min-height:44px; }
+.retry-button { font-size:12px; color:var(--accent-strong); min-height:44px; }
 @media(max-width:359px) { .activities-content { padding-left:20px; padding-right:20px; } }
 </style>

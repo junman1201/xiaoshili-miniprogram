@@ -85,7 +85,7 @@ function detail(id) {
   overflow: hidden;
 }
 .store-option.selected {
-  border-color: var(--ds-olive-light);
+  border-color: var(--accent);
 }
 .store-cover {
   width: 100%;
@@ -114,7 +114,7 @@ function detail(id) {
 }
 .store-ranking {
   font-size: 11px;
-  color: var(--ds-amber-deep);
+  color: var(--accent-strong);
   margin-top: 8px;
 }
 .store-address {

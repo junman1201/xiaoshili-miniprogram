@@ -221,21 +221,21 @@ const totalVisits = computed(() =>
 .customer-stats view text:first-child {
   font-family: "Songti SC", serif;
   font-size: 20px;
-  color: #315b47;
+  color: var(--ink);
 }
 .customer-stats view text:last-child {
   font-size: 9px;
-  color: #8c948a;
+  color: var(--faint);
 }
 .customer-search {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: white;
-  border: 1px solid #dfe4dc;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   padding: 7px 12px;
   border-radius: 0;
-  color: #687a6d;
+  color: var(--muted);
 }
 .customer-search input {
   flex: 1;
@@ -243,7 +243,7 @@ const totalVisits = computed(() =>
 }
 .customer-search button {
   font-size: 11px;
-  color: #315d47;
+  color: var(--brand);
 }
 .customer-list {
   display: grid;
@@ -261,8 +261,8 @@ const totalVisits = computed(() =>
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: #e6eee4;
-  color: #315e48;
+  background: var(--color-bg-warm);
+  color: var(--accent-strong);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,27 +284,27 @@ const totalVisits = computed(() =>
 }
 .customer-phone {
   font-size: 11px;
-  color: #758177;
+  color: var(--muted);
 }
 .customer-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   font-size: 10px;
-  color: #5e7465;
+  color: var(--muted);
   margin-top: 9px;
 }
 .customer-last {
   display: block;
   font-size: 9px;
-  color: #969e94;
+  color: var(--faint);
   margin-top: 7px;
 }
 .drawer-mask {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(20, 36, 29, 0.45);
+  background: var(--color-mask);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -314,7 +314,7 @@ const totalVisits = computed(() =>
   max-width: 650px;
   max-height: 88vh;
   overflow-y: auto;
-  background: #f8f9f4;
+  background: var(--color-surface);
   border-radius: 10px 10px 0 0;
   padding: 22px 20px calc(25px + env(safe-area-inset-bottom));
 }
@@ -334,7 +334,7 @@ const totalVisits = computed(() =>
 }
 .drawer-heading > view text:last-child {
   font-size: 12px;
-  color: #6f7e73;
+  color: var(--muted);
 }
 .drawer-stats {
   display: grid;
@@ -349,20 +349,20 @@ const totalVisits = computed(() =>
 }
 .drawer-stats view text:first-child {
   font-size: 19px;
-  color: #315c47;
+  color: var(--ink);
 }
 .drawer-stats view text:last-child {
   font-size: 9px;
-  color: #8a9389;
+  color: var(--faint);
 }
 .customer-info {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  background: #edf1e9;
+  background: var(--color-bg-warm);
   font-size: 11px;
-  color: #637167;
+  color: var(--muted);
   margin-bottom: 16px;
 }
 .visit-form {
@@ -378,7 +378,7 @@ const totalVisits = computed(() =>
   justify-content: space-between;
   align-items: center;
   padding: 14px 0;
-  border-bottom: 1px solid #e2e6dd;
+  border-bottom: 1px solid var(--line);
 }
 .visit-list > view > view {
   display: flex;
@@ -390,11 +390,11 @@ const totalVisits = computed(() =>
 }
 .visit-list > view > view text:last-child {
   font-size: 9px;
-  color: #91988e;
+  color: var(--faint);
 }
 .visit-list > view > text {
   font-size: 12px;
-  color: #315d47;
+  color: var(--ink);
 }
 .visit-list > view.reversed {
   opacity: 0.5;

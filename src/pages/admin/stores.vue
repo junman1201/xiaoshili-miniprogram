@@ -375,17 +375,17 @@ async function toggleAccount(item) {
 .org-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: white;
+  background: var(--color-surface);
 }
 .org-tabs button {
   height: 45px;
   font-size: 12px;
-  color: #7e887e;
+  color: var(--muted);
   border-bottom: 2px solid transparent;
 }
 .org-tabs button.active {
-  color: #302F2A;
-  border-bottom-color: #302F2A;
+  color: var(--brand);
+  border-bottom-color: var(--brand);
 }
 .org-content {
   max-width: 800px;
@@ -420,14 +420,14 @@ async function toggleAccount(item) {
   display: block;
   margin-top: 6px;
   font-size: 11px;
-  color: #a25348;
+  color: var(--color-danger);
   text-align: center;
 }
 .org-store-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #355c47;
+  color: var(--brand);
 }
 .org-store-heading > view {
   display: flex;
@@ -440,12 +440,12 @@ async function toggleAccount(item) {
 }
 .org-store-heading > view text:last-child {
   font-size: 10px;
-  color: #8b9489;
+  color: var(--faint);
 }
 .org-address {
   display: block;
   font-size: 11px;
-  color: #6f7e72;
+  color: var(--muted);
   line-height: 1.7;
   margin: 14px 0 20px;
 }
@@ -462,7 +462,7 @@ async function toggleAccount(item) {
   align-items: center;
   gap: 11px;
   padding: 15px 0;
-  border-bottom: 1px solid #e5e9e0;
+  border-bottom: 1px solid var(--line);
 }
 .account-row:last-child {
   border: 0;
@@ -471,8 +471,8 @@ async function toggleAccount(item) {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #e9efe6;
-  color: #42634e;
+  background: var(--color-bg-warm);
+  color: var(--accent-strong);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -488,20 +488,20 @@ async function toggleAccount(item) {
 }
 .account-row > view:nth-child(2) text:last-child {
   font-size: 9px;
-  color: #8c958a;
+  color: var(--faint);
 }
 .account-row > button {
   font-size: 10px;
-  color: #3d704f;
+  color: var(--brand);
 }
 .account-row > button.stopped {
-  color: #a66559;
+  color: var(--color-danger);
 }
 .modal-mask {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(20, 35, 29, 0.45);
+  background: var(--color-mask);
   display: flex;
   align-items: flex-end;
   justify-content: center;

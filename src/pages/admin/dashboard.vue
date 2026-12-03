@@ -219,7 +219,7 @@ function logout() {
 
 <style scoped lang="scss">
 .dashboard-page {
-  background: #F8F5EC;
+  background: var(--color-bg);
 }
 .dashboard-content {
   max-width: 1000px;
@@ -242,21 +242,21 @@ function logout() {
 }
 .dashboard-welcome > view text:last-child {
   font-size: 10px;
-  color: #8b9389;
+  color: var(--muted);
 }
 .date-label {
   font-size: 10px;
-  color: #8a9389;
+  color: var(--muted);
 }
 .store-filter {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: white;
-  border: 1px solid #e0e5db;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   padding: 11px 13px;
   margin-bottom: 12px;
-  color: #647057;
+  color: var(--muted);
   font-size: 11px;
 }
 .store-filter picker {
@@ -273,10 +273,10 @@ function logout() {
 }
 .metric-card {
   padding: 16px;
-  background: #FFFEF8;
-  border: 1px solid #e0e4d8;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   border-radius: 0;
-  color: #46563b;
+  color: var(--ink);
 }
 .metric-card > view {
   display: flex;
@@ -298,20 +298,20 @@ function logout() {
 }
 .metric-foot {
   font-size: 9px;
-  color: #91998f;
+  color: var(--faint);
 }
 .metric-card.dark {
-  background: #4B4B40;
-  color: white;
-  border-color: #4B4B40;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
 }
 .metric-card.dark .metric-foot {
   color: rgba(255, 255, 255, 0.6);
 }
 .metric-card.accent {
-  background: #eee9df;
-  border-color: #e5ded2;
-  color: #725f48;
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  color: var(--accent-strong);
 }
 .dashboard-grid {
   display: grid;
@@ -330,7 +330,7 @@ function logout() {
 }
 .dashboard-card-heading text:last-child {
   font-size: 9px;
-  color: #969d93;
+  color: var(--faint);
   font-weight: 400;
 }
 .funnel-row {
@@ -339,21 +339,21 @@ function logout() {
   align-items: center;
   gap: 8px;
   font-size: 10px;
-  color: #67776c;
+  color: var(--muted);
   margin: 13px 0;
 }
 .funnel-row > view {
   height: 7px;
-  background: #edf0e9;
+  background: var(--color-bg-warm);
 }
 .funnel-row i {
   display: block;
   height: 100%;
   min-width: 3px;
-  background: #748264;
+  background: var(--accent);
 }
 .funnel-row i.amber {
-  background: #b5a071;
+  background: var(--accent-strong);
 }
 .trend-chart {
   height: 160px;
@@ -368,7 +368,7 @@ function logout() {
   align-items: center;
   gap: 5px;
   font-size: 9px;
-  color: #849086;
+  color: var(--faint);
 }
 .bar-area {
   height: 110px;
@@ -380,7 +380,7 @@ function logout() {
 .bar-area i {
   display: block;
   width: 15px;
-  background: #859474;
+  background: var(--accent);
   border-radius: 2px 2px 0 0;
 }
 .chart-empty {
@@ -388,7 +388,7 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #969e94;
+  color: var(--faint);
   font-size: 11px;
 }
 .action-grid {
@@ -397,15 +397,15 @@ function logout() {
   gap: 10px;
 }
 .action-item {
-  background: #FFFEF8;
-  border: 1px solid #e0e5dc;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   border-radius: 0;
   padding: 18px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  color: #536344;
+  color: var(--brand);
   text-align: left;
 }
 .action-item text:nth-child(2) {
@@ -414,7 +414,7 @@ function logout() {
 }
 .action-item text:last-child {
   font-size: 9px;
-  color: #8c958b;
+  color: var(--muted);
 }
 .comparison-table {
   padding: 0 15px;
@@ -423,7 +423,7 @@ function logout() {
   display: grid;
   grid-template-columns: 1fr 85px 65px;
   padding: 15px 0;
-  border-bottom: 1px solid #e8ebe4;
+  border-bottom: 1px solid var(--line);
   font-size: 11px;
 }
 .comparison-row:last-child {
@@ -432,7 +432,7 @@ function logout() {
 .comparison-row text:nth-child(2),
 .comparison-row text:last-child {
   text-align: right;
-  color: #566548;
+  color: var(--muted);
 }
 @media (min-width: 760px) {
   .metrics-grid {

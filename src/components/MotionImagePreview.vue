@@ -158,7 +158,7 @@ defineExpose({ open, close });
 
 <style scoped>
 .image-preview-trigger { display:block; cursor:zoom-in; touch-action:manipulation; }
-.image-preview-trigger:focus-visible { outline:2px solid var(--brand,#506429); outline-offset:4px; }
+.image-preview-trigger:focus-visible { outline:2px solid var(--brand,#292524); outline-offset:4px; }
 .preview-source-hidden { opacity:0; }
 .image-preview { position:fixed; inset:0; z-index:10020; --preview-ease:cubic-bezier(.22,1,.36,1); }
 .image-preview-backdrop { position:absolute; inset:0; opacity:0; background:rgba(23,25,20,.86); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:opacity .36s ease; }

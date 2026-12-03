@@ -69,8 +69,8 @@ function go(item) {
   top: 0;
   z-index: 15;
   white-space: nowrap;
-  background: #fff;
-  border-bottom: 1px solid #e7e9e2;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--line);
   width: 100%;
 }
 .admin-nav-inner {
@@ -90,12 +90,12 @@ function go(item) {
   height: 36px;
   padding: 0 12px;
   font-size: 12px;
-  color: #777f77;
+  color: var(--muted);
   border-radius: 0;
 }
 .admin-nav-item.active {
-  background: #e9f0ea;
-  color: #302F2A;
+  background: var(--accent-soft);
+  color: var(--color-text);
   font-weight: 600;
 }
 </style>

@@ -27,4 +27,4 @@ async function choose() {
 }
 </script>
 <template><view class="image-upload"><image v-if="modelValue" :src="assetUrl(modelValue)" mode="aspectFit" /><button class="secondary-button" :disabled="busy" @click="choose">{{ busy?'正在上传…':'上传 / 更换图片' }}</button><text>JPG、PNG、WebP，最大 1.3 MB；保存前不影响已发布页面。</text></view></template>
-<style scoped>.image-upload{display:flex;flex-direction:column;gap:12px}.image-upload image{width:100%;height:150px;background:var(--ds-bg-warm)}.image-upload button{min-height:44px}.image-upload text{font-size:12px;line-height:1.8;color:var(--muted)}</style>
+<style scoped>.image-upload{display:flex;flex-direction:column;gap:12px}.image-upload image{width:100%;height:150px;background:var(--color-bg-warm)}.image-upload button{min-height:44px}.image-upload text{font-size:12px;line-height:1.8;color:var(--muted)}</style>

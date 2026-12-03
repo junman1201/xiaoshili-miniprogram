@@ -251,7 +251,7 @@ async function saveSettings() {
 .cms-row { display: flex; gap: 14px; align-items: center; margin: 12px 0; padding: 16px; }
 .cms-settings { display: flex; gap: 14px; align-items: flex-start; margin: 12px 0; padding: 16px; }
 .cms-settings button { min-height: 44px; font-size: 13px; color: var(--brand); flex-shrink: 0; }
-.cms-thumb { width: 72px; height: 72px; flex-shrink: 0; background: var(--ds-bg-warm); }
+.cms-thumb { width: 72px; height: 72px; flex-shrink: 0; background: var(--color-bg-warm); }
 .cms-row-copy { flex: 1; min-width: 0; }
 .cms-title { display: block; font-size: 18px; font-family: var(--font-display); line-height: 1.6; }
 .cms-note { display: block; font-size: 12px; color: var(--muted); line-height: 1.9; margin-top: 4px; }

@@ -65,9 +65,9 @@
     }
   ],
   "tabBar": {
-    "color": "#77766F",
-    "selectedColor": "#313131",
-    "backgroundColor": "#FFFBF0",
+    "color": "#70665F",
+    "selectedColor": "#292524",
+    "backgroundColor": "#FFFCF8",
     "borderStyle": "white",
     "list": [
       {
@@ -90,8 +90,8 @@
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarBackgroundColor": "#F5F3ED",
-    "backgroundColor": "#F5F3ED"
+    "navigationBarBackgroundColor": "#F6F2EC",
+    "backgroundColor": "#F6F2EC"
   },
   "subPackages": [
     {

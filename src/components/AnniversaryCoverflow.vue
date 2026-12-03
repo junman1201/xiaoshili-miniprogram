@@ -128,9 +128,9 @@ onUnmounted(() => {
 .cover-frame.is-after { transform:perspective(1100px) translateX(-9px) rotateY(-13deg) scale(.88); }
 .cover-frame.is-active { transform:perspective(1100px) scale(1); opacity:1; }
 .anniversary-cover { --cover-bg:#eae0cc; --cover-ink:#514632; --cover-line:rgba(81,70,50,.24); --cover-number:#8f7753; position:relative; height:100%; width:100%; padding:23px 23px 20px; overflow:hidden; border:1px solid var(--cover-line); border-radius:8px; color:var(--cover-ink); background:var(--cover-bg); box-shadow:0 12px 22px -17px rgba(50,43,30,.55),inset 0 0 0 5px var(--cover-bg),inset 0 0 0 6px var(--cover-line); text-align:left; display:flex; flex-direction:column; }
-.cover-sage { --cover-bg:#d5dbcb; --cover-ink:#394533; --cover-line:rgba(57,69,51,.24); --cover-number:#657356; }
+.cover-sage { --cover-bg:#e8ddd0; --cover-ink:#4a3b2e; --cover-line:rgba(122,94,68,.26); --cover-number:#9b795b; }
 .cover-umber { --cover-bg:#745e4d; --cover-ink:#fff2de; --cover-line:rgba(255,242,222,.3); --cover-number:#e1c7a0; }
-.cover-ink { --cover-bg:#303b31; --cover-ink:#f5ead3; --cover-line:rgba(245,234,211,.3); --cover-number:#d4bc8a; }
+.cover-ink { --cover-bg:#2b2926; --cover-ink:#f6efe6; --cover-line:rgba(246,239,230,.26); --cover-number:#c8a684; }
 .cover-topline { display:flex; justify-content:space-between; align-items:center; font-family:var(--font-display); font-size:15px; letter-spacing:3px; }
 .cover-edition { font-family:var(--font-body); font-size:9px; letter-spacing:2px; }
 .cover-anniversary { position:relative; display:flex; align-items:center; flex:1; min-height:129px; gap:13px; padding-bottom:19px; }

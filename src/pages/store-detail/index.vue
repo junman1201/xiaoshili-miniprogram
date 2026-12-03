@@ -163,7 +163,7 @@ function preview(image) {
   margin-top: 12px;
 }
 .rating-row text:first-child {
-  color: var(--ds-amber-deep);
+  color: var(--accent-strong);
 }
 .rating-row text:last-child {
   color: var(--brand);
@@ -174,8 +174,8 @@ function preview(image) {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--ds-bg-warm);
-  color: var(--ds-olive-light);
+  background: var(--color-bg-warm);
+  color: var(--accent);
   border-radius: 0;
 }
 .store-rank view {

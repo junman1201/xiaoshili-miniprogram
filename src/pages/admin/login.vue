@@ -107,8 +107,8 @@ function fill(type) {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(16, 39, 31, 0.1),
-    rgba(16, 39, 31, 0.75)
+    var(--color-scrim-soft),
+    var(--color-scrim-strong)
   );
 }
 .login-visual-copy {
@@ -146,7 +146,7 @@ function fill(type) {
 .login-heading text:last-child {
   font-size: 12px;
   line-height: 1.7;
-  color: #7f887f;
+  color: var(--muted);
 }
 .login-input {
   display: flex;
@@ -154,10 +154,10 @@ function fill(type) {
   gap: 10px;
   padding: 0 13px;
   height: 47px;
-  background: white;
-  border: 1px solid #dde3da;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   border-radius: 0;
-  color: #5e7466;
+  color: var(--muted);
 }
 .login-input input {
   flex: 1;
@@ -165,7 +165,7 @@ function fill(type) {
 }
 .login-input button {
   font-size: 10px;
-  color: #52715f;
+  color: var(--brand);
 }
 .login-button {
   margin-top: 8px;
@@ -176,17 +176,17 @@ function fill(type) {
   gap: 8px;
   margin-top: 24px;
   padding: 16px;
-  background: #edf1e9;
+  background: var(--color-bg-warm);
   border-radius: 0;
 }
 .demo-title {
   font-size: 12px;
   font-weight: 600;
-  color: #476050;
+  color: var(--ink);
 }
 .demo-box > text:nth-child(2) {
   font-size: 10px;
-  color: #849086;
+  color: var(--muted);
 }
 .demo-box > view {
   display: grid;
@@ -196,10 +196,10 @@ function fill(type) {
 }
 .demo-box button {
   padding: 10px 5px;
-  background: white;
-  border: 1px solid #d5dfd2;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   border-radius: 0;
-  color: #42624f;
+  color: var(--brand);
   font-size: 10px;
 }
 .security-note {
@@ -208,7 +208,7 @@ function fill(type) {
   justify-content: center;
   gap: 5px;
   font-size: 9px;
-  color: #9a9f97;
+  color: var(--faint);
   margin-top: 20px;
 }
 </style>

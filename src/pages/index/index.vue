@@ -45,7 +45,7 @@ function category(value) {
     <view class="home-header">
       <view class="status-space" :style="statusStyle"></view>
       <view class="home-header-inner">
-        <view class="wordmark" @click="refreshCatalog(true)"><image src="/static/images/logo-mark.png" mode="aspectFit" /><view class="wordmark-copy"><text>小室里</text><text>BEAUTÉ HOUSE</text></view></view>
+        <view class="wordmark" @click="refreshCatalog(true)"><image src="/static/images/logo-mark-ink.png" mode="aspectFit" /><view class="wordmark-copy"><text>小室里</text><text>BEAUTÉ HOUSE</text></view></view>
         <button
           class="store-switch"
           hover-class="store-switch-pressed"
@@ -118,7 +118,7 @@ function category(value) {
       ><AppIcon name="ArrowRight" :size="20" />
     </button>
     <view class="brand-colophon"
-      ><image src="/static/images/logo-green.png" mode="aspectFit" /><text
+      ><image src="/static/images/logo-warm.png" mode="aspectFit" /><text
         >空间有度 · 护理有温 · 安静时刻</text
       ></view
     >
@@ -157,7 +157,7 @@ function category(value) {
 .wordmark-copy { display:flex; flex-direction:column; gap:3px; }
 .wordmark-copy text:first-child { font-family:var(--font-display); font-size:24px; letter-spacing:5px; line-height:1.2; }
 .wordmark-copy text:last-child { color:var(--muted); font-size:8px; letter-spacing:2px; }
-.store-switch { display:flex; align-items:center; gap:9px; min-width:0; max-width:190px; min-height:52px; margin:0; padding:9px 12px; border:1px solid var(--line); border-radius:14px; background:var(--ds-bg-warm); color:var(--brand-dark); text-align:left; line-height:1.4; transition:background .18s ease,border-color .18s ease; }
+.store-switch { display:flex; align-items:center; gap:9px; min-width:0; max-width:190px; min-height:52px; margin:0; padding:9px 12px; border:1px solid var(--line); border-radius:14px; background:var(--color-bg-warm); color:var(--brand-dark); text-align:left; line-height:1.4; transition:background .18s ease,border-color .18s ease; }
 .store-switch::after { border:0; }
 .store-switch-pin { display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .store-switch-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
@@ -168,7 +168,7 @@ function category(value) {
 @media (hover:hover) { .store-switch:hover { border-color:var(--brand); } }
 @media (max-width:374px) { .home-header-inner { padding:0 16px; gap:10px; } .wordmark { gap:8px; } .store-switch { gap:6px; padding:9px; } .store-switch-name { max-width:82px; } }
 @media (prefers-reduced-motion:reduce) { .store-switch { transition:none; } }
-.botanical-hero { position:relative; height:440px; margin:0 12px; max-width:1076px; overflow:hidden; background:var(--ds-bg-warm); }
+.botanical-hero { position:relative; height:440px; margin:0 12px; max-width:1076px; overflow:hidden; background:var(--color-bg-warm); }
 .botanical-hero > image { width:100%; height:100%; display:block; }
 .botanical-overlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(35,27,17,.15),transparent 38%,rgba(35,27,17,.65)); }
 .hero-edition { position:absolute; top:24px; left:24px; color:var(--cream); font-size:9px; letter-spacing:2.3px; opacity:.9; }
@@ -180,7 +180,7 @@ function category(value) {
 .brand-intro { max-width:580px; margin:auto; padding:38px 30px 44px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:16px; }
 .brand-intro .brand-intro-kicker { font-size:8px; letter-spacing:2px; color:var(--brand); }
 .brand-intro text:nth-child(2) { font-size:13px; line-height:2.1; color:var(--muted); }
-.brand-intro text:last-child { font:italic 12px/1.9 Georgia,serif; color:var(--ds-text-3); max-width:280px; }
+.brand-intro text:last-child { font:italic 12px/1.9 Georgia,serif; color:var(--faint); max-width:280px; }
 .series-list { max-width:1000px; margin:auto; padding:0 24px; }
 .series-heading { padding-bottom:24px; display:flex; flex-direction:column; gap:8px; }
 .series-heading text:first-child { font-size:9px; letter-spacing:2.3px; color:var(--brand); }

@@ -177,7 +177,7 @@ function member() {
 .detail-category {
   font-size: 11px;
   letter-spacing: 2px;
-  color: var(--ds-amber-deep);
+  color: var(--accent-strong);
 }
 .detail-name {
   font-family: "Songti SC", serif;
@@ -209,7 +209,7 @@ function member() {
 }
 .detail-price text:last-child {
   font-size: 10px;
-  color: var(--ds-text-3);
+  color: var(--faint);
 }
 .course-price-value {
   display: block;
@@ -251,11 +251,11 @@ function member() {
   line-height: 1.8;
 }
 .care-card.suitable {
-  background: var(--ds-bg-warm);
+  background: var(--color-bg-warm);
   color: var(--muted);
 }
 .care-card.caution {
-  background: var(--ds-bg-warm);
+  background: var(--color-bg-warm);
   color: var(--muted);
 }
 .care-title {
@@ -283,7 +283,7 @@ function member() {
   padding: 0 0 16px;
 }
 .compliance-note {
-  color: var(--ds-text-3);
+  color: var(--faint);
   font-size: 10px;
   line-height: 1.7;
   margin-top: 22px;

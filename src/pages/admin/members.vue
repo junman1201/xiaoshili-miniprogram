@@ -206,22 +206,22 @@ async function savePoints() {
 
 <style scoped>
 .member-admin-page {
-  background: #F8F5EC;
+  background: var(--color-bg);
 }
 .member-admin-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #FFFBF0;
+  background: var(--color-surface);
 }
 .member-admin-tabs button {
   height: 47px;
   font-size: 12px;
-  color: #8d9587;
+  color: var(--muted);
   border-bottom: 2px solid transparent;
 }
 .member-admin-tabs button.active {
-  color: #596548;
-  border-bottom-color: #596548;
+  color: var(--brand);
+  border-bottom-color: var(--brand);
 }
 .member-admin-tabs button text {
   font-size: 9px;
@@ -233,8 +233,8 @@ async function savePoints() {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 17px;
-  background: #4B4B40;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .member-stats view {
   display: flex;
@@ -258,8 +258,8 @@ async function savePoints() {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: white;
-  border: 1px solid #dfe3d7;
+  background: var(--color-surface);
+  border: 1px solid var(--line);
   padding: 8px 12px;
   margin-top: 15px;
 }
@@ -269,14 +269,14 @@ async function savePoints() {
 }
 .member-search button {
   font-size: 11px;
-  color: #596548;
+  color: var(--brand);
 }
 .member-rule-note {
   display: flex;
   gap: 8px;
   align-items: flex-start;
   padding: 13px 0;
-  color: #89917f;
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.7;
 }
@@ -296,11 +296,11 @@ async function savePoints() {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #e8ecdf;
+  background: var(--color-bg-warm);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5c6a48;
+  color: var(--accent-strong);
   font-family: "Songti SC", serif;
   font-size: 18px;
 }
@@ -316,18 +316,18 @@ async function savePoints() {
 }
 .member-admin-heading > view:nth-child(2) > text:first-child text {
   font-size: 9px;
-  color: #78865e;
+  color: var(--accent-strong);
   margin-left: 5px;
 }
 .member-admin-heading > view:nth-child(2) > text:last-child {
   font-size: 9px;
-  color: #92998b;
+  color: var(--faint);
 }
 .member-admin-heading > button {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #596548;
+  color: var(--brand);
   font-size: 10px;
 }
 .member-admin-metrics {
@@ -335,7 +335,7 @@ async function savePoints() {
   grid-template-columns: repeat(4, 1fr);
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #e5e8de;
+  border-top: 1px solid var(--line);
 }
 .member-admin-metrics view {
   display: flex;
@@ -345,16 +345,16 @@ async function savePoints() {
 }
 .member-admin-metrics view text:first-child {
   font-size: 12px;
-  color: #5c694c;
+  color: var(--ink);
 }
 .member-admin-metrics view text:last-child {
   font-size: 8px;
-  color: #969d8f;
+  color: var(--faint);
 }
 .adjust-panel {
   margin-top: 16px;
   padding: 14px;
-  background: #f0f2e9;
+  background: var(--color-bg-warm);
 }
 .adjust-field {
   display: flex;
@@ -364,11 +364,11 @@ async function savePoints() {
 }
 .adjust-field text {
   font-size: 10px;
-  color: #737e68;
+  color: var(--muted);
 }
 .adjust-field input {
   height: 39px;
-  background: white;
+  background: var(--color-surface);
   padding: 0 10px;
   font-size: 11px;
 }
@@ -379,17 +379,17 @@ async function savePoints() {
 }
 .adjust-actions button {
   font-size: 11px;
-  color: #6b765e;
+  color: var(--muted);
 }
 .adjust-actions button:last-child {
   padding: 8px 12px;
-  background: #596548;
-  color: white;
+  background: var(--brand);
+  color: var(--color-on-primary);
 }
 .benefit-admin-note {
   padding: 15px 0;
   font-size: 10px;
-  color: #8b9384;
+  color: var(--muted);
 }
 .claim-list {
   display: grid;
@@ -405,7 +405,7 @@ async function savePoints() {
 }
 .claim-top > text:last-child {
   font-size: 9px;
-  color: #92998b;
+  color: var(--faint);
 }
 .claim-title {
   display: block;
@@ -416,12 +416,12 @@ async function savePoints() {
 .claim-user {
   display: block;
   font-size: 11px;
-  color: #74806c;
+  color: var(--muted);
   margin-top: 8px;
 }
 .claim-code {
   padding: 14px;
-  background: #eef1e7;
+  background: var(--accent-soft);
   font-family: monospace;
   font-size: 16px;
   letter-spacing: 1px;
@@ -433,7 +433,7 @@ async function savePoints() {
   flex-direction: column;
   gap: 5px;
   font-size: 9px;
-  color: #939b8d;
+  color: var(--faint);
   margin-bottom: 13px;
 }
 </style>

@@ -203,7 +203,7 @@ function activities() {
 .my-page { background:var(--paper); }
 .my-content { max-width:760px; padding:12px 24px 32px; }
 .profile-card { display:flex; align-items:center; gap:16px; padding:28px 0 30px; }
-.profile-avatar { flex-shrink:0; width:58px; height:58px; border-radius:50%; border:1px solid var(--ds-olive-light); background:var(--cream); color:var(--brand); display:flex; align-items:center; justify-content:center; }
+.profile-avatar { flex-shrink:0; width:58px; height:58px; border-radius:50%; border:1px solid var(--accent); background:var(--cream); color:var(--brand); display:flex; align-items:center; justify-content:center; }
 .profile-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; }
 .profile-info text:first-child { font-family:var(--font-display); font-size:26px; line-height:1.4; }
 .profile-info text:last-child { font-size:12px; color:var(--muted); }
@@ -213,7 +213,7 @@ function activities() {
 .birthday-picker { display:flex; justify-content:space-between; align-items:center; }
 .field-help { font-size:11px; color:var(--muted); line-height:1.8; }
 .form-buttons { display:grid; grid-template-columns:1fr 2fr; gap:10px; }
-.activities-invitation { position:relative; display:flex; align-items:center; gap:16px; width:100%; padding:22px 18px; min-height:168px; background:var(--ds-bg-warm); border:1px solid var(--line); text-align:left; color:var(--ink); }
+.activities-invitation { position:relative; display:flex; align-items:center; gap:16px; width:100%; padding:22px 18px; min-height:168px; background:var(--color-bg-warm); border:1px solid var(--line); text-align:left; color:var(--ink); }
 .invitation-image { width:84px; height:118px; flex-shrink:0; border-radius:48px 48px 0 0; }
 .invitation-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:11px; padding-bottom:24px; }
 .invitation-copy text:first-child { font-size:8px; letter-spacing:1.2px; color:var(--brand); white-space:nowrap; }
@@ -231,7 +231,7 @@ function activities() {
 .staff-label { font-size:10px; color:var(--muted); }
 .my-philosophy { display:flex; flex-direction:column; align-items:center; gap:12px; padding:36px 0 12px; color:var(--muted); }
 .my-philosophy text:first-child { font-family:var(--font-display); font-size:15px; letter-spacing:1px; }
-.my-philosophy text:last-child { font-size:9px; letter-spacing:1px; color:var(--ds-text-3); }
+.my-philosophy text:last-child { font-size:9px; letter-spacing:1px; color:var(--faint); }
 @media(min-width:760px) { .my-content { padding:32px 40px 48px; } .activities-invitation { padding:24px; gap:28px; } .invitation-image { width:120px; height:140px; border-radius:60px 60px 0 0; } .invitation-copy text:nth-child(2) { font-size:28px; } .invitation-copy text:first-child { font-size:10px; } }
 @media(max-width:374px) { .invitation-image { width:64px; height:108px; } .activities-invitation { gap:12px; padding:20px 14px; } .invitation-copy text:nth-child(2) { font-size:20px; } .invitation-copy text:last-child { font-size:11px; } }
 

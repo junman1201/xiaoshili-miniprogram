@@ -58,7 +58,7 @@ function openConsult() { uni.navigateTo({ url: '/pages/consult/index' }); }
 .stories-subtitle { font-size:12px; color:var(--muted); line-height:1.8; }
 .stories-list { display:flex; flex-direction:column; gap:36px; }
 .product-story { border-bottom:1px solid var(--line); }
-.product-visual { position:relative; overflow:hidden; background:var(--ds-bg-warm); }
+.product-visual { position:relative; overflow:hidden; background:var(--color-bg-warm); }
 .product-visual image { display:block; width:100%; height:240px; }
 .product-visual.equipment { padding:0; }
 .product-visual.equipment image { height:280px; }

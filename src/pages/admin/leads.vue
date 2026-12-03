@@ -160,8 +160,8 @@ async function history(item) {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 15px;
-  background: #244b3d;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   border-radius: 5px;
 }
 .lead-summary view {
@@ -192,15 +192,15 @@ async function history(item) {
 }
 .filter-row button {
   padding: 7px 14px;
-  border: 1px solid #dfe4dc;
+  border: 1px solid var(--line);
   border-radius: 16px;
   font-size: 11px;
-  color: #748075;
+  color: var(--muted);
 }
 .filter-row button.active {
-  background: #302F2A;
-  color: white;
-  border-color: #302F2A;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
 }
 .lead-list {
   display: grid;
@@ -225,28 +225,28 @@ async function history(item) {
 }
 .lead-top > view text:last-child {
   font-size: 11px;
-  color: #6e7b71;
+  color: var(--muted);
 }
 .lead-details {
   display: flex;
   flex-direction: column;
   gap: 7px;
   font-size: 11px;
-  color: #6e7b71;
+  color: var(--muted);
   margin-top: 14px;
 }
 .lead-note {
   display: block;
   padding: 10px;
-  background: #f5f5ef;
+  background: var(--color-bg-warm);
   font-size: 11px;
   line-height: 1.7;
-  color: #747b70;
+  color: var(--muted);
   margin-top: 12px;
 }
 .follow-input input {
   height: 40px;
-  background: #f5f7f2;
+  background: var(--color-bg-warm);
   padding: 0 11px;
   margin-top: 13px;
   font-size: 11px;
@@ -260,9 +260,9 @@ async function history(item) {
 }
 .follow-actions button {
   height: 34px;
-  border: 1px solid #dbe2d7;
+  border: 1px solid var(--line-strong);
   border-radius: 0;
-  color: #496551;
+  color: var(--brand);
   font-size: 11px;
 }
 .follow-actions button[disabled] {
@@ -273,11 +273,11 @@ async function history(item) {
   align-items: center;
   gap: 5px;
   font-size: 10px;
-  color: #8a9389;
+  color: var(--faint);
   margin-top: 14px;
 }
 .history-list {
-  border-left: 1px solid #d7dfd4;
+  border-left: 1px solid var(--line);
   margin: 12px 0 0 4px;
   padding-left: 13px;
 }
@@ -293,11 +293,11 @@ async function history(item) {
 }
 .history-list view text:nth-child(2) {
   font-size: 11px;
-  color: #637067;
+  color: var(--muted);
 }
 .history-list view text:last-child {
   font-size: 9px;
-  color: #999f96;
+  color: var(--faint);
 }
 @media (min-width: 760px) {
   .lead-list {

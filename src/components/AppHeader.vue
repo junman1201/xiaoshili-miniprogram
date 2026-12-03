@@ -32,7 +32,7 @@ function goBack() {
         <AppIcon name="ArrowLeft" :size="22" />
       </button>
       <view v-else class="brand-mark"
-        ><image src="/static/images/logo-mark.png" mode="aspectFit"
+        ><image src="/static/images/logo-mark-ink.png" mode="aspectFit"
       /></view>
       <view class="header-title">
         <text class="title">{{ title }}</text>

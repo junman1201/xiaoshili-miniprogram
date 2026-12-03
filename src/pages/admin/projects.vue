@@ -313,7 +313,7 @@ async function toggle(item) {
 }
 .admin-project-info > text {
   font-size: 10px;
-  color: #7b877d;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -325,16 +325,16 @@ async function toggle(item) {
 }
 .project-actions button {
   font-size: 11px;
-  color: #315e48;
+  color: var(--brand);
 }
 .project-actions button.offline {
-  color: #a46657;
+  color: var(--color-danger);
 }
 .modal-mask {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(19, 35, 28, 0.48);
+  background: var(--color-mask);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -343,7 +343,7 @@ async function toggle(item) {
   width: 100%;
   max-width: 650px;
   height: 90vh;
-  background: #f8f9f4;
+  background: var(--color-surface);
   padding: 20px 20px calc(18px + env(safe-area-inset-bottom));
   border-radius: 10px 10px 0 0;
   display: flex;

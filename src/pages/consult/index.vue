@@ -218,7 +218,7 @@ function call(){if(store.value.phone)uni.makePhoneCall({phoneNumber:store.value.
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--ds-bg-warm);
+  background: var(--color-bg-warm);
   color: var(--brand);
 }
 .result-title {
@@ -252,7 +252,7 @@ function call(){if(store.value.phone)uni.makePhoneCall({phoneNumber:store.value.
 .result-home {
   margin-top: 10px;
 }
-.activity-consult-note { padding:18px; margin-bottom:18px; background:var(--ds-bg-warm); display:flex; flex-direction:column; gap:8px; }
+.activity-consult-note { padding:18px; margin-bottom:18px; background:var(--color-bg-warm); display:flex; flex-direction:column; gap:8px; }
 .activity-consult-note text:first-child { font-size:18px; font-family:'Songti SC',serif; }
 .activity-consult-note text:last-child { font-size:12px; line-height:1.8; color:var(--muted); }
 

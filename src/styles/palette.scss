@@ -1,29 +1,49 @@
-/* 雏菊的天空 DAISY SKY · UI 主色调（从截图实测提取）
-   用法：小程序中放到 app.wxss，全局通过 var(--ds-xxx) 调用 */
+/* 小室里 BEAUTÉ HOUSE · 语义色板（唯一色板来源）
+   配色：暖白底 / 炭黑主色 / 香槟棕强调。成功=蓝灰，错误=砖红。
+   规则：
+   1. 界面任何颜色都必须引用 --color-* 变量，禁止在页面里写死色值；
+   2. 香槟棕只用于细线、标记、短标签等小面积强调，不用于大段小字正文；
+   3. 产品/门店实拍照片保留本身色彩，不做偏色处理。 */
 
 page {
-  /* 底色 */
-  --ds-bg: #F5F3ED;            /* 页面主背景 · 米白（占比 73%） */
-  --ds-bg-warm: #F5F0E8;       /* 暖米白变体（首页上半屏） */
-  --ds-bg-card: #FFFDF8;       /* 商品图/卡片底 · 近白 */
-  --ds-bg-tabbar: #FFFBF0;     /* 底部 TabBar 背景（比页面底更亮） */
+  /* 底色与表面 */
+  --color-bg: #f6f2ec;             /* 页面底色 · 暖白 */
+  --color-bg-warm: #f1ebe2;        /* 暖白加深 · 分区/次级表面 */
+  --color-surface: #fffcf8;        /* 卡片 */
 
   /* 文字 */
-  --ds-text: #22221E;          /* 主文字 / 衬线 wordmark · 近黑带暖 */
-  --ds-text-2: #5C5E58;        /* 次级文字 · 中灰 */
-  --ds-text-3: #9C9691;        /* 说明/英文小字 · 浅灰 */
-  --ds-tab-active: #313131;    /* TabBar 选中 */
-  --ds-tab-inactive: #C9C9C8;  /* TabBar 未选中 */
+  --color-text: #292524;           /* 主文字 */
+  --color-text-secondary: #70665f; /* 次级文字 */
+  --color-text-tertiary: #9a9089;  /* 说明/英文小字 */
+  --color-text-inverse: #fffcf8;   /* 深底上的文字 */
 
-  /* 品牌强调色（取自精油植物摄影） */
-  --ds-olive-deep: #374D1C;    /* 深橄榄绿 · 主强调 */
-  --ds-olive: #506429;         /* 橄榄绿 */
-  --ds-olive-light: #9A9A65;   /* 浅橄榄 · 辅助 */
+  /* 线条 */
+  --color-line: #e6dfd5;
+  --color-line-strong: #d8cfc3;
 
-  /* 产品/氛围点缀色 */
-  --ds-amber: #DDB011;         /* 琥珀金 · 精油色 */
-  --ds-amber-deep: #946C29;    /* 深琥珀 */
-  --ds-brown: #4D3323;         /* 深棕 · 瓶盖/木质 */
-  --ds-teal: #344E53;          /* 墨青 · 风景图冷色平衡 */
-  --ds-sand: #A48964;          /* 沙色 */
+  /* 主色 · 炭黑（主按钮、选中态、主文字） */
+  --color-primary: #292524;
+  --color-primary-hover: #1c1917;
+  --color-on-primary: #fffcf8;
+
+  /* 强调 · 香槟棕（小面积点缀） */
+  --color-accent: #9b795b;
+  --color-accent-strong: #7c5e44;
+  --color-accent-soft: #efe4d8;
+
+  /* 状态色 */
+  --color-success: #4a6272;        /* 成功/正向 · 蓝灰 */
+  --color-success-bg: #e7edf1;
+  --color-warning: #91672e;        /* 待处理 · 暖琥珀 */
+  --color-warning-bg: #fbf0de;
+  --color-danger: #a25348;         /* 错误/危险 · 砖红 */
+  --color-danger-bg: #f6e8e5;
+  --color-danger-line: #e3c7c1;
+
+  /* 遮罩与阴影 */
+  --color-mask: rgba(41, 37, 36, 0.55);
+  --color-scrim-soft: rgba(41, 37, 36, 0.12);   /* 图片上的浅遮罩 */
+  --color-scrim-strong: rgba(41, 37, 36, 0.78); /* 图片文字区深遮罩 */
+  --shadow-soft: 0 8px 24px rgba(90, 74, 58, 0.09);
+  --shadow-focus: 0 0 0 3px rgba(155, 121, 91, 0.16);
 }
