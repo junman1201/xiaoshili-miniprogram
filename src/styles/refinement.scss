@@ -1,0 +1,19 @@
+
+/* Shared finish; palette values remain in palette.scss. */
+.section-kicker { color:var(--brand); font-size:9px; letter-spacing:2px; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:27px; line-height:1.55; font-weight:400; }
+.primary-button,.secondary-button,.danger-button { border-radius:2px; min-height:50px; font-size:13px; letter-spacing:1px; }
+.primary-button { background:var(--brand); color:var(--cream); }
+.secondary-button { border-color:var(--line); }
+.icon-button { width:44px; height:44px; }
+.input,.textarea,.picker-input { border-radius:2px; min-height:48px; background:var(--cream); font-size:13px; padding:13px 14px; }
+.field-label { font-size:12px; font-weight:400; }
+.card { border-radius:2px; }
+.bottom-actions { padding:14px 24px calc(14px + env(safe-area-inset-bottom)); background:var(--cream); }
+/* #ifdef H5 */
+uni-page-body { -webkit-font-smoothing:antialiased; }
+button:focus-visible,uni-button:focus-visible { outline:2px solid var(--brand); outline-offset:4px; }
+uni-tabbar .uni-tabbar { border-top:1px solid var(--line); }
+uni-tabbar .uni-tabbar__label { letter-spacing:2px; font-size:12px !important; }
+/* #endif */
+@media(prefers-reduced-motion:reduce) { .interactive,button { transition:none; } }

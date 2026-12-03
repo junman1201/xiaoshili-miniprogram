@@ -8,3 +8,11 @@ server/data/uploads/
 playwright-report/
 test-results/
 preview-url.txt
+
+# 生成物 / 工具目录（不入库）
+illustrations/
+output/
+.workbench/
+.baoyu-skills/
+*.log
+server/data/*.png

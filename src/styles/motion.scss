@@ -1,0 +1,64 @@
+/* Entry and interaction timings share the same easing across public pages. */
+.motion-page { --motion-ease:cubic-bezier(.22,1,.36,1); --motion-x:22px; }
+.motion-back { --motion-x:-22px; }
+.motion-preparing > .content,.motion-preparing > .detail-body,.motion-preparing > .botanical-hero,.motion-preparing > .activities-hero { opacity:0; }
+.motion-enter > .content,.motion-enter > .detail-body { animation:room-page-in .52s var(--motion-ease) both; }
+.motion-enter > .home-header,.motion-enter > .header-wrap { animation:room-header-in .4s var(--motion-ease) both; }
+.motion-enter .botanical-hero,.motion-enter .activities-hero { animation:room-image-in .72s var(--motion-ease) both; }
+.motion-enter .botanical-hero > image,.motion-enter .activities-hero > image { animation:room-image-settle 1.25s var(--motion-ease) both; }
+.motion-enter .botanical-title > text,.motion-enter .hero-copy > text { animation:room-copy-in .68s var(--motion-ease) both; }
+.motion-enter .botanical-title > text:nth-child(2),.motion-enter .hero-copy > text:first-child { animation-delay:.16s; }
+.motion-enter .botanical-title > text:first-child,.motion-enter .hero-copy > text:last-child { animation-delay:.24s; }
+.motion-enter .botanical-title > text:last-child { animation-delay:.32s; }
+.motion-enter .brand-intro,.motion-enter .catalog-intro,.motion-enter .activities-intro { animation:room-copy-in .64s .12s var(--motion-ease) both; }
+.motion-enter .profile-card { animation:room-copy-in .52s var(--motion-ease) both; }
+.motion-enter .activities-invitation { animation:room-copy-in .6s .1s var(--motion-ease) both; }
+.motion-enter .personal-quick-links { animation:room-copy-in .6s .18s var(--motion-ease) both; }
+.motion-enter .setting-row { animation:room-copy-in .55s var(--motion-ease) both; }
+.motion-enter .setting-row:nth-child(2) { animation-delay:.06s; }
+.motion-enter .setting-row:nth-child(3) { animation-delay:.12s; }
+.motion-enter .setting-row:nth-child(4) { animation-delay:.18s; }
+.motion-enter .setting-row:nth-child(5) { animation-delay:.24s; }
+.motion-page .profile-form,.motion-page .result-content,.motion-page .privacy-dialog { animation:room-panel-in .38s var(--motion-ease) both; }
+.motion-page .result-icon { animation:room-confirm .55s var(--motion-ease) both; }
+.motion-page button,.motion-page .service-card { touch-action:manipulation; transition:transform .2s var(--motion-ease),background-color .24s ease,border-color .24s ease,box-shadow .24s ease; }
+.motion-page button:not([disabled]):active,.motion-page .service-card:active { transform:scale(.97); }
+.motion-page .category-chip { transition:color .22s ease,border-color .22s ease,transform .2s var(--motion-ease); }
+.motion-page .category-chip.active { animation:room-selection .32s var(--motion-ease); }
+.motion-page .product-toggle .app-icon,.motion-page .activity-details-button .app-icon,.motion-page .faq-question .app-icon { transition:transform .32s var(--motion-ease); }
+.motion-page .product-toggle[aria-expanded="true"] .app-icon { transform:rotate(180deg); }
+.motion-page .search-box { transition:border-color .3s ease,box-shadow .3s ease; }
+.motion-page .search-box:focus-within { border-color:var(--brand); box-shadow:0 3px 0 -2px var(--brand); }
+@keyframes room-page-in { from { opacity:0; transform:translateX(var(--motion-x)); } to { opacity:1; transform:none; } }
+@keyframes room-header-in { from { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:none; } }
+@keyframes room-image-in { from { opacity:0; transform:translateY(14px) scale(.985); } to { opacity:1; transform:none; } }
+@keyframes room-image-settle { from { transform:scale(1.07); } to { transform:scale(1); } }
+@keyframes room-copy-in { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+@keyframes room-panel-in { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:none; } }
+@keyframes room-confirm { 0% { transform:scale(.72); opacity:0; } 70% { transform:scale(1.06); opacity:1; } 100% { transform:scale(1); } }
+@keyframes room-selection { from { transform:translateY(3px); } to { transform:none; } }
+/* #ifdef H5 */
+.motion-page { overflow-x:clip; }
+.motion-page .motion-reveal-wait { opacity:0; transform:translateY(24px); }
+.motion-page .motion-reveal-in { animation:room-copy-in .66s var(--motion-ease) both; }
+.motion-route-accent { position:fixed; z-index:9999; top:0; left:0; width:100%; height:3px; pointer-events:none; background:linear-gradient(90deg,#9A9A65,#506429,#9A9A65); transform-origin:left; animation:room-route-accent .56s cubic-bezier(.22,1,.36,1) both; }
+.motion-touch-ring { position:fixed; z-index:9998; width:36px; height:36px; pointer-events:none; border:1px solid rgba(80,100,41,.42); border-radius:50%; background:rgba(154,154,101,.1); animation:room-touch .6s cubic-bezier(.16,1,.3,1) both; }
+@keyframes room-route-accent { 0% { transform:scaleX(0); opacity:1; } 65% { transform:scaleX(1); opacity:1; } 100% { transform:scaleX(1); opacity:0; } }
+@keyframes room-touch { from { transform:translate(-50%,-50%) scale(.25); opacity:.85; } to { transform:translate(-50%,-50%) scale(2.6); opacity:0; } }
+@media(hover:hover) and (pointer:fine) {
+  .motion-page .service-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(34,34,30,.06); }
+  .motion-page .series-row:hover .app-icon,.motion-page .setting-row:hover > .app-icon:last-child,.motion-page .activity-consult-button:hover .app-icon { transform:translateX(4px); }
+  .motion-page .series-row .app-icon,.motion-page .setting-row > .app-icon:last-child,.motion-page .activity-consult-button .app-icon { transition:transform .24s var(--motion-ease); }
+}
+/* #endif */
+/* #ifdef MP-WEIXIN */
+.motion-enter .activity-card,.motion-enter .service-card,.motion-enter .series-row { animation:room-copy-in .55s var(--motion-ease) both; }
+.motion-enter .activity-card:nth-child(2),.motion-enter .series-row:nth-child(3) { animation-delay:.08s; }
+.motion-enter .activity-card:nth-child(3),.motion-enter .series-row:nth-child(4) { animation-delay:.16s; }
+/* #endif */
+@media(prefers-reduced-motion:reduce) {
+  .motion-page * { animation:none !important; transition:none !important; }
+  .motion-page .motion-reveal-wait,.motion-preparing > .content,.motion-preparing > .detail-body,.motion-preparing > .botanical-hero,.motion-preparing > .activities-hero { opacity:1; transform:none; }
+  .motion-page button:active,.motion-page .service-card:active { transform:none; }
+  .motion-route-accent,.motion-touch-ring { display:none; }
+}

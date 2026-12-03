@@ -1,0 +1,29 @@
+/* 雏菊的天空 DAISY SKY · UI 主色调（从截图实测提取）
+   用法：小程序中放到 app.wxss，全局通过 var(--ds-xxx) 调用 */
+
+page {
+  /* 底色 */
+  --ds-bg: #F5F3ED;            /* 页面主背景 · 米白（占比 73%） */
+  --ds-bg-warm: #F5F0E8;       /* 暖米白变体（首页上半屏） */
+  --ds-bg-card: #FFFDF8;       /* 商品图/卡片底 · 近白 */
+  --ds-bg-tabbar: #FFFBF0;     /* 底部 TabBar 背景（比页面底更亮） */
+
+  /* 文字 */
+  --ds-text: #22221E;          /* 主文字 / 衬线 wordmark · 近黑带暖 */
+  --ds-text-2: #5C5E58;        /* 次级文字 · 中灰 */
+  --ds-text-3: #9C9691;        /* 说明/英文小字 · 浅灰 */
+  --ds-tab-active: #313131;    /* TabBar 选中 */
+  --ds-tab-inactive: #C9C9C8;  /* TabBar 未选中 */
+
+  /* 品牌强调色（取自精油植物摄影） */
+  --ds-olive-deep: #374D1C;    /* 深橄榄绿 · 主强调 */
+  --ds-olive: #506429;         /* 橄榄绿 */
+  --ds-olive-light: #9A9A65;   /* 浅橄榄 · 辅助 */
+
+  /* 产品/氛围点缀色 */
+  --ds-amber: #DDB011;         /* 琥珀金 · 精油色 */
+  --ds-amber-deep: #946C29;    /* 深琥珀 */
+  --ds-brown: #4D3323;         /* 深棕 · 瓶盖/木质 */
+  --ds-teal: #344E53;          /* 墨青 · 风景图冷色平衡 */
+  --ds-sand: #A48964;          /* 沙色 */
+}

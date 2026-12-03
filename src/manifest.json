@@ -1,0 +1,27 @@
+{
+  "name": "小室里 BeautéHouse",
+  "appid": "__UNI__XIAOSHILI",
+  "description": "小室里连锁塑形护理小程序",
+  "versionName": "1.1.0",
+  "versionCode": "110",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": true,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "requiredPrivateInfos": [
+      "openLocation"
+    ]
+  },
+  "h5": {
+    "title": "小室里 BeautéHouse",
+    "router": {
+      "mode": "hash"
+    }
+  }
+}

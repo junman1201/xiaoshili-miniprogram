@@ -1,0 +1,173 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "小室里",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/services/index",
+      "style": {
+        "navigationBarTitleText": "护理分类",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/service-detail/index",
+      "style": {
+        "navigationBarTitleText": "护理详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/stores/index",
+      "style": {
+        "navigationBarTitleText": "选择门店",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/store-detail/index",
+      "style": {
+        "navigationBarTitleText": "门店详情",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/consult/index",
+      "style": {
+        "navigationBarTitleText": "护理咨询",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/member/index",
+      "style": {
+        "navigationBarTitleText": "小室里活动",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/my/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/legal/index",
+      "style": {
+        "navigationBarTitleText": "协议与隐私",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#77766F",
+    "selectedColor": "#313131",
+    "backgroundColor": "#FFFBF0",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/services/index",
+        "text": "分类"
+      },
+      {
+        "pagePath": "pages/member/index",
+        "text": "活动"
+      },
+      {
+        "pagePath": "pages/my/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#F5F3ED",
+    "backgroundColor": "#F5F3ED"
+  },
+  "subPackages": [
+    {
+      "root": "pages/admin",
+      "pages": [
+        {
+          "path": "login",
+          "style": {
+            "navigationBarTitleText": "运营登录",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "dashboard",
+          "style": {
+            "navigationBarTitleText": "运营工作台",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "members",
+          "style": {
+            "navigationBarTitleText": "会员运营",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "leads",
+          "style": {
+            "navigationBarTitleText": "线索跟进",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "customers",
+          "style": {
+            "navigationBarTitleText": "客户档案",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "verify",
+          "style": {
+            "navigationBarTitleText": "团购核销",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "projects",
+          "style": {
+            "navigationBarTitleText": "项目管理",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "stores",
+          "style": {
+            "navigationBarTitleText": "门店与账号",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "activities",
+          "style": {
+            "navigationBarTitleText": "活动与内容",
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "privacy",
+          "style": {
+            "navigationBarTitleText": "隐私申请",
+            "navigationStyle": "custom"
+          }
+        }
+      ]
+    }
+  ]
+}

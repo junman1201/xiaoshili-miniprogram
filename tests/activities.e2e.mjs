@@ -1,0 +1,41 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch();
+const base=process.env.E2E_BASE_URL||'http://127.0.0.1:3000';
+try {
+  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});
+  const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  const button=(text)=>page.locator('button,uni-button').filter({hasText:text}).first();
+  await page.goto(base,{waitUntil:'networkidle'});
+  await page.locator('.privacy-refuse').waitFor(); await page.locator('.privacy-refuse').click();
+  await page.locator('.botanical-title').waitFor();
+  assert.equal(await page.locator('.series-row').count(),4);
+  assert.equal(await page.locator('.product-story').count(),4);
+  assert.equal(await page.locator('.series-wordmark').count(),0);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.botanical-hero img,.product-visual img')].every(i=>i.complete&&i.naturalWidth>0));
+  await page.screenshot({path:'test-results/restored-home.png',fullPage:true});
+  await page.locator('uni-tabbar .uni-tabbar__label').filter({hasText:'活动'}).click();await page.waitForURL('**/pages/member/index');
+  await page.locator('.anniversary-section').waitFor();assert.equal(await page.locator('.anniversary-section').count(),1);
+  assert.equal(await page.locator('.activity-card,.schedule-note,.cover-price-options').count(),0);
+  assert(!/会员护理日|芳香放松小聚|生日月相聚|日期待公布/.test(await page.locator('.activities-page').innerText()));
+  assert(!/积分|服务记录|到店次数|成长|倍累计/.test(await page.locator('.activities-page').innerText()));
+  assert.equal(await page.locator('.activity-filters').count(),0);
+  for(const width of [360,390,430,1280]) {await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+  await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>[...document.querySelectorAll('.activities-page img')].every(i=>i.complete&&i.naturalWidth>0));
+  await page.screenshot({path:'test-results/activities-mobile.png',fullPage:true});
+  await page.locator('.cover-next').click();await page.locator('.offer-detail[data-offer="anniversary-20000"]').waitFor();await page.locator('.offer-consult').click();await page.waitForURL('**/pages/consult/index?activity=anniversary-20000');
+  assert((await page.locator('textarea').inputValue()).includes('20,000'));
+  assert.equal(await page.getByText('意向项目',{exact:true}).count(),0);
+  let payload=null;
+  await context.route('**/api/leads',async route=>{payload=route.request().postDataJSON();await route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({data:{id:900001,message:'test'}})});});
+  await page.locator('.form-card input').nth(0).fill('活动测试');await page.locator('.form-card input').nth(1).fill('13900000001');await button('提交咨询').click();
+  assert.equal(payload,null,'未同意隐私不应提交');
+  await page.goto(base,{waitUntil:'networkidle'});await button('同意并继续').click();
+  await page.goto(base+'/#/pages/consult/index?activity=anniversary-20000',{waitUntil:'networkidle'});
+  await page.locator('.form-card input').nth(0).fill('活动测试');await page.locator('.form-card input').nth(1).fill('13900000001');await button('提交咨询').click();await page.locator('.result-title').waitFor();
+  assert.equal(payload.source,'activity:anniversary-20000');assert.equal(payload.serviceId,0);assert(payload.storeId);assert(payload.notes.includes('20,000'));
+  await page.goto(base+'/#/pages/my/index',{waitUntil:'networkidle'});await page.locator('.activities-invitation').waitFor();assert(!/积分|服务记录|到店次数|会员成长/.test(await page.locator('.my-page').innerText()));
+  await page.screenshot({path:'test-results/activities-my.png',fullPage:true});await page.locator('.activities-invitation').click();await page.waitForURL('**/pages/member/index');
+  await page.locator('.store-choice').click();await page.waitForURL('**/pages/stores/index');
+  assert.deepEqual(errors,[]);console.log('PASS restored homepage, product cards, one anniversary activity without price shortcuts or daily themes, privacy gate, activity submission payload (mock response), profile, store navigation and responsive layout');
+} finally {await browser.close();}
