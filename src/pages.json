@@ -161,6 +161,13 @@
           }
         },
         {
+          "path": "products",
+          "style": {
+            "navigationBarTitleText": "产品介绍",
+            "navigationStyle": "custom"
+          }
+        },
+        {
           "path": "privacy",
           "style": {
             "navigationBarTitleText": "隐私申请",

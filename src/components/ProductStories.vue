@@ -1,119 +1,25 @@
 <script setup>
 import MotionDisclosure from "./MotionDisclosure.vue";
-import { ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppIcon from './AppIcon.vue';
+import { appState, loadProducts, productImage } from '../store.js';
+import { products as fallbackProducts } from '../data/product-stories.js';
 const expanded = ref('');
+// 优先使用后台维护的数据；接口无数据或请求失败时回落到本地兜底内容。
+const products = computed(() =>
+  appState.products.length ? appState.products : fallbackProducts,
+);
+let timer = null;
+onMounted(() => {
+  loadProducts(true);
+  // 运营后台保存后，顾客端约 5 秒内同步
+  timer = setInterval(() => loadProducts(true), 5000);
+});
+onUnmounted(() => {
+  if (timer) clearInterval(timer);
+  timer = null;
+});
 function openConsult() { uni.navigateTo({ url: '/pages/consult/index' }); }
-const products = [
-  {
-    "id": "cavizero",
-    "name": "caviZERO",
-    "label": "双探头复合护理",
-    "intro": "双探头空化、超声波、EMS 与离子导入结合在一台仪器中，特点在于多种护理模式的协同。",
-    "tags": [
-      "双探头设计",
-      "四种功能组合",
-      "专用凝胶配合"
-    ],
-    "features": [
-      [
-        "双探头协同",
-        "资料介绍 W Cavi 双探头同时工作，采用 36 kHz 特殊超声波。"
-      ],
-      [
-        "四种模式组合",
-        "W Cavi 为双空化，Sonic 为超声波，EMS 为肌肉电刺激，ION 为离子导入。"
-      ],
-      [
-        "配合专用凝胶",
-        "离子导入模式配合专用凝胶使用，具体模式与护理部位由工作人员评估。"
-      ]
-    ],
-    "source": "caviZERO 介绍资料，第 5–10 页",
-    "image": "cavizero"
-  },
-  {
-    "id": "jordi",
-    "name": "Jordi Shape",
-    "label": "多技术组合的身体护理",
-    "intro": "射频、机械旋转、真空负压与红蓝双光组成复合护理系统，并配置实时温度反馈。",
-    "tags": [
-      "40.68 MHz 射频",
-      "实时温度反馈",
-      "双手具设计"
-    ],
-    "features": [
-      [
-        "复合技术设计",
-        "手册列出 40.68 MHz 高频射频、机械旋转、红蓝双光与真空负压。"
-      ],
-      [
-        "实时温度反馈",
-        "ITS 温度反馈与人体阻抗自适应设计，辅助工作人员调整护理参数。"
-      ],
-      [
-        "双手具操作",
-        "双界面、双手具及符合人体工程学的握柄，是手册中列出的操作特点。"
-      ]
-    ],
-    "source": "意大利纤体仪项目手册，第 19–20 页",
-    "image": "jordi"
-  },
-  {
-    "id": "pola",
-    "name": "POLA 面部护理",
-    "label": "从肤况出发，选择面膜与精华",
-    "intro": "日文资料强调个性化护理：结合肤况选择护理组合，将面部、颈肩与面膜护理衔接起来。",
-    "tags": [
-      "按肤况搭配",
-      "面膜质地选择",
-      "面部与颈肩衔接"
-    ],
-    "features": [
-      [
-        "个性化搭配",
-        "日文「パーソナルプログラム」意为个性化护理。资料介绍按分析结果，从 8 种打底乳霜与 4 种面膜中搭配。"
-      ],
-      [
-        "温感与海藻面膜",
-        "「温感石こうマスク」译为温感石膏面膜；「アルゲマスク」译为海藻面膜，体现不同的质地与护理感受。"
-      ],
-      [
-        "弹润、光泽与润泽感",
-        "「ハリ感」「ツヤ感」「しっとり感」分别指弹润感、光泽感和润泽感，描述肤感，具体体验因肤况而异。"
-      ]
-    ],
-    "source": "POLA 日文护理咨询手册（2021.11），第 5、7–9 页；中文节译",
-    "image": "pola"
-  },
-  {
-    "id": "spa",
-    "name": "植物香气与温热触感",
-    "label": "SPA 护理灵感",
-    "intro": "从香气、温热与手法认识身体护理。了解不同体验的特点，也更容易表达自己偏好的力度与节奏。",
-    "tags": [
-      "芳香体验",
-      "温热触感",
-      "节奏与力度"
-    ],
-    "features": [
-      [
-        "香气与护理氛围",
-        "资料介绍绿茶护理及精油搭配，香气、触感与环境共同构成体验。"
-      ],
-      [
-        "热石护理的特点",
-        "Hot Stone Massage 译为热石按摩，以加热后的天然石材配合按摩手法，突出温热与放松感。"
-      ],
-      [
-        "按偏好沟通",
-        "Bespoke Spa Experience 译为定制 SPA 体验，围绕关注部位、力度偏好与精油选择沟通。"
-      ]
-    ],
-    "source": "安纳塔拉 SPA 宣传册，第 4–5 页；护理方式参考，不代表品牌合作或本店完整服务清单",
-    "image": "spa"
-  }
-];
 </script>
 
 <template>
@@ -121,11 +27,11 @@ const products = [
     <view class="stories-heading"><text class="stories-kicker">产品与护理 · 精选档案</text><text class="stories-title">好护理，从了解开始</text><text class="stories-subtitle">看懂产品特点，找到适合自己的护理方向</text></view>
     <view class="stories-list">
       <view v-for="(product,index) in products" :key="product.id" class="product-story">
-        <view class="product-visual" :class="{ equipment: index < 2 }"><image :src="'/static/images/editorial/v1/product-'+product.image+'.jpg'" mode="aspectFill" /><text class="product-number">0{{ index + 1 }}</text></view>
-        <view class="product-copy"><text class="product-label">{{ product.label }}</text><text class="product-name">{{ product.name }}</text><text class="product-intro">{{ product.intro }}</text>
-          <view class="product-tags"><text v-for="tag in product.tags" :key="tag">{{ tag }}</text></view>
-          <button class="product-toggle" :aria-expanded="expanded === product.id" @click="expanded = expanded === product.id ? '' : product.id"><text>{{ expanded === product.id ? '收起产品特点' : '了解产品特点' }}</text><AppIcon :name="expanded === product.id ? 'Minus' : 'Plus'" :size="18" /></button>
-          <MotionDisclosure :open="expanded === product.id"><view class="product-details"><view v-for="feature in product.features" :key="feature[0]" class="product-feature"><text>{{ feature[0] }}</text><text>{{ feature[1] }}</text></view><text class="product-source">资料来源：{{ product.source }}</text></view></MotionDisclosure>
+        <view class="product-visual" :class="{ equipment: index < 2 }"><image v-if="product.image" :src="productImage(product.image)" mode="aspectFill" /><text class="product-number">0{{ index + 1 }}</text></view>
+        <view class="product-copy"><text class="product-label">{{ product.subtitle }}</text><text class="product-name">{{ product.name }}</text><text class="product-intro">{{ product.intro }}</text>
+          <view class="product-tags"><text v-for="(tag, ti) in product.tags || []" :key="ti">{{ tag }}</text></view>
+          <button v-if="(product.blocks || []).length" class="product-toggle" :aria-expanded="expanded === product.id" @click="expanded = expanded === product.id ? '' : product.id"><text>{{ expanded === product.id ? '收起产品特点' : '了解产品特点' }}</text><AppIcon :name="expanded === product.id ? 'Minus' : 'Plus'" :size="18" /></button>
+          <MotionDisclosure :open="expanded === product.id"><view class="product-details"><view v-for="(block, bi) in product.blocks || []" :key="bi" class="product-feature"><image v-if="block.image" class="product-feature-image" :src="productImage(block.image)" mode="widthFix" /><text v-if="block.title" class="product-feature-title">{{ block.title }}</text><text v-if="block.text" class="product-feature-text">{{ block.text }}</text></view><text v-if="product.source" class="product-source">资料来源：{{ product.source }}</text></view></MotionDisclosure>
         </view>
       </view>
     </view>
@@ -156,8 +62,9 @@ const products = [
 .product-toggle { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:58px; margin-top:12px; font-size:12px; text-align:left; color:var(--brand-dark); }
 .product-details { padding:12px 0 24px; }
 .product-feature { display:flex; flex-direction:column; gap:6px; margin-bottom:20px; }
-.product-feature text:first-child { font-size:14px; font-family:var(--font-display); }
-.product-feature text:last-child { font-size:12px; color:var(--muted); line-height:1.9; }
+.product-feature-image { display:block; width:100%; margin-bottom:4px; border-radius:2px; }
+.product-feature-title { font-size:14px; font-family:var(--font-display); }
+.product-feature-text { font-size:12px; color:var(--muted); line-height:1.9; }
 .product-source { display:block; font-size:11px; color:var(--muted); line-height:1.9; border-top:1px solid var(--line); padding-top:14px; }
 .stories-footer { margin-top:28px; text-align:center; }
 .stories-footer > text { font-size:11px; line-height:1.9; color:var(--muted); }

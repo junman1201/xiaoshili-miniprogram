@@ -3,6 +3,7 @@ dist/
 server/data/*.db*
 server/data/providers.json
 server/data/test-backup/
+server/data/backup/
 server/data/uploads/
 .env
 playwright-report/

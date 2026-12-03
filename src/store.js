@@ -11,6 +11,9 @@ export const appState = reactive({
   loadError: "",
   activities: [],
   activitySettings: {},
+  products: [],
+  productsAt: 0,
+  productsLoading: null,
   loading: null,
 });
 
@@ -37,6 +40,10 @@ export function loadBootstrap(force = false) {
       appState.services = data.services.map(item => ({...item,image:assetUrl(item.image)}));
       appState.activities = (data.activities || []).map(item => ({...item,poster:assetUrl(item.poster)}));
       appState.activitySettings = data.activitySettings || {};
+      if (Array.isArray(data.products)) {
+        appState.products = data.products;
+        appState.productsAt = Date.now();
+      }
       appState.loadedAt = Date.now();
       appState.categories = data.categories;
       appState.loaded = true;
@@ -147,3 +154,28 @@ export function openStoreDianping(store) {
 }
 
 export function refreshCatalog(force=false) { return loadBootstrap(force).catch(() => null); }
+
+// 产品封面既支持后台上传的 /uploads、/static 路径，也兼容原有的 editorial 图片键（如 cavizero）。
+export function productImage(image) {
+  if (!image) return "";
+  if (/^[a-z0-9][a-z0-9-]{0,40}$/i.test(image))
+    return `/static/images/editorial/v1/product-${image}.jpg`;
+  return assetUrl(image);
+}
+
+export function loadProducts(force = false) {
+  if (!force && Date.now() - appState.productsAt < 5000)
+    return Promise.resolve(appState.products);
+  if (appState.productsLoading && !force) return appState.productsLoading;
+  appState.productsLoading = request("/products")
+    .then((data) => {
+      appState.products = Array.isArray(data) ? data : [];
+      appState.productsAt = Date.now();
+      return appState.products;
+    })
+    .catch(() => appState.products)
+    .finally(() => {
+      appState.productsLoading = null;
+    });
+  return appState.productsLoading;
+}

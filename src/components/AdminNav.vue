@@ -6,6 +6,7 @@ const props = defineProps({
 });
 const items = [
   {id:"activities",label:"活动内容",icon:"Gift",url:"/pages/admin/activities",admin:true},
+  {id:"products",label:"产品介绍",icon:"Sparkles",url:"/pages/admin/products",admin:true},
   {id:"privacy",label:"隐私申请",icon:"ShieldCheck",url:"/pages/admin/privacy",admin:true},
   {
     id: "dashboard",

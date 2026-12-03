@@ -6,6 +6,7 @@ import { requireStaff, requireAdmin } from './auth.js';
 import { serviceCategories } from './catalog.js';
 import { CARE_COLLECTIONS } from '../src/data/service-collections.js';
 import { anniversaryOffers } from '../src/data/activities.js';
+import { products as productSeeds } from '../src/data/product-stories.js';
 
 const groups = CARE_COLLECTIONS.map(g => g.name);
 const addColumn = (table, name, type) => {
@@ -32,7 +33,56 @@ if (!db.prepare('SELECT name FROM content_migrations WHERE name=?').get('editabl
     db.prepare('INSERT INTO content_migrations(name) VALUES (?)').run('editable-content-v1');
   })();
 }
+db.exec(`CREATE TABLE IF NOT EXISTS product_stories(
+  id TEXT PRIMARY KEY,
+  sort_order INTEGER DEFAULT 99,
+  active INTEGER DEFAULT 1,
+  revision INTEGER DEFAULT 1,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  payload TEXT NOT NULL DEFAULT '{}'
+);`);
+if (!db.prepare('SELECT name FROM content_migrations WHERE name=?').get('product-stories-v1')) {
+  db.transaction(() => {
+    const insert = db.prepare('INSERT OR IGNORE INTO product_stories(id,sort_order,active,payload) VALUES (?,?,1,?)');
+    productSeeds.forEach((item, index) => insert.run(
+      item.id,
+      index + 1,
+      JSON.stringify({
+        name: item.name,
+        subtitle: item.subtitle || item.label || '',
+        intro: item.intro,
+        tags: item.tags,
+        blocks: (item.blocks || item.features || []).map((block) => Array.isArray(block)
+          ? { title: block[0], text: block[1], image: '' }
+          : { title: block.title, text: block.text, image: block.image || '' }),
+        source: item.source,
+        image: item.image,
+      }),
+    ));
+    db.prepare('INSERT INTO content_migrations(name) VALUES (?)').run('product-stories-v1');
+  })();
+}
 export const PRIVACY_VERSION = '2026-12-02';
+export function publicProduct(row) {
+  const payload = JSON.parse(row.payload || '{}');
+  return {
+    id: row.id,
+    name: payload.name || '',
+    subtitle: payload.subtitle || '',
+    intro: payload.intro || '',
+    tags: Array.isArray(payload.tags) ? payload.tags : [],
+    blocks: Array.isArray(payload.blocks) ? payload.blocks : [],
+    source: payload.source || '',
+    image: payload.image || '',
+    sortOrder: row.sort_order,
+    active: row.active,
+    revision: row.revision,
+    updatedAt: row.updated_at,
+  };
+}
+export function publicProducts() {
+  return db.prepare('SELECT * FROM product_stories WHERE active=1 ORDER BY sort_order,rowid').all().map(publicProduct);
+}
 export function publicActivity(row) {
   const item = {...JSON.parse(row.payload),id:row.id,kind:row.kind,active:row.active,revision:row.revision};
   const now=Date.now();
@@ -113,6 +163,35 @@ function validateContent(input, existing) {
   const active=Number(v.active??0);if(![0,1].includes(active)) fail('发布状态无效');
   return {kind,active,payload:JSON.stringify(out)};
 }
+function productImage(value) {
+  if(typeof value!=='string'||value.length>1000) fail('请选择有效图片');
+  if(/^[a-z0-9][a-z0-9-]{0,40}$/i.test(value)) return value;
+  if(/^\/(static|uploads)\/[\w\-./]+\.(jpg|jpeg|png|webp)$/i.test(value)&&!value.includes('..')) return value;
+  fail('请使用上传后的图片或项目现有图片');
+}
+function validateProduct(input, existing) {
+  const v={...existing,...input};
+  validCopy(input);
+  const out={};
+  out.name=textValue(v.name??'',100);
+  if(!out.name) fail('请填写产品名称');
+  out.subtitle=textValue(v.subtitle??'',200);
+  out.intro=textValue(v.intro??'',2000);
+  const tags=Array.isArray(v.tags)?v.tags:[];
+  if(tags.length>12) fail('标签最多 12 个');
+  out.tags=tags.map(t=>textValue(String(t??''),40)).filter(Boolean);
+  const blocks=Array.isArray(v.blocks)?v.blocks:[];
+  if(blocks.length>20) fail('详细图文最多 20 段');
+  out.blocks=blocks.map(b=>({title:textValue(String(b?.title??''),120),text:textValue(String(b?.text??''),3000),image:b?.image?productImage(b.image):''}));
+  out.source=textValue(v.source??'',300);
+  out.image=v.image?productImage(v.image):'';
+  const order=Number(v.sortOrder??99);
+  if(!Number.isInteger(order)||Math.abs(order)>1000000) fail('排序无效');
+  out.sortOrder=order;
+  const active=Number(v.active??0);
+  if(![0,1].includes(active)) fail('发布状态无效');
+  return {active,payload:JSON.stringify(out)};
+}
 export function installContent(app,uploadDirectory) {
   const route=fn=>(req,res,next)=>{try{fn(req,res);}catch(e){if(e.status) return res.status(e.status).json({error:{code:e.code||'CONTENT_ERROR',message:e.message}});next(e);}};
   app.post('/api/admin/uploads',requireStaff,requireAdmin,route((req,res)=>{
@@ -148,6 +227,21 @@ export function installContent(app,uploadDirectory) {
     res.json({data:{success:true}});
   }));
   app.get('/api/admin/content-history',requireStaff,requireAdmin,(_req,res)=>res.json({data:db.prepare('SELECT id,entity,entity_id,account_id,created_at FROM content_history ORDER BY id DESC LIMIT 100').all()}));
+  app.get('/api/products',(_req,res)=>res.json({data:publicProducts()}));
+  app.get('/api/admin/products',requireStaff,requireAdmin,(_req,res)=>res.json({data:db.prepare('SELECT * FROM product_stories ORDER BY sort_order,rowid').all().map(publicProduct)}));
+  app.post('/api/admin/products',requireStaff,requireAdmin,route((req,res)=>{
+    const v=validateProduct(req.body);const id=crypto.randomUUID();
+    db.prepare('INSERT INTO product_stories(id,payload,active,sort_order) VALUES (?,?,?,?)').run(id,v.payload,v.active,JSON.parse(v.payload).sortOrder);
+    audit('product',id,{created:JSON.parse(v.payload)},req.account.id);
+    res.status(201).json({data:{id}});
+  }));
+  app.patch('/api/admin/products/:id',requireStaff,requireAdmin,route((req,res)=>{
+    const row=db.prepare('SELECT * FROM product_stories WHERE id=?').get(req.params.id);if(!row) fail('产品不存在',404);
+    if(Number(req.body.revision)!==row.revision) fail('内容已被其他人修改，请重新打开编辑',409);
+    const v=validateProduct(req.body,publicProduct(row));
+    db.transaction(()=>{audit('product',row.id,publicProduct(row),req.account.id);db.prepare('UPDATE product_stories SET payload=?,active=?,sort_order=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(v.payload,v.active,JSON.parse(v.payload).sortOrder,row.id);})();
+    res.json({data:{success:true}});
+  }));
   app.post('/api/admin/services',requireStaff,requireAdmin,route((req,res)=>{
     const values=validateService(req.body);const fields=Object.keys(values);
     const result=db.prepare(`INSERT INTO services(${fields.join(',')}) VALUES (${fields.map(()=>'?').join(',')})`).run(...Object.values(values));
