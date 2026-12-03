@@ -12,7 +12,10 @@ export const appState = reactive({
   activities: [],
   activitySettings: {},
   products: [],
+  productSettings: {},
+  productsLoaded: false,
   productsAt: 0,
+  productsError: "",
   productsLoading: null,
   loading: null,
 });
@@ -40,10 +43,8 @@ export function loadBootstrap(force = false) {
       appState.services = data.services.map(item => ({...item,image:assetUrl(item.image)}));
       appState.activities = (data.activities || []).map(item => ({...item,poster:assetUrl(item.poster)}));
       appState.activitySettings = data.activitySettings || {};
-      if (Array.isArray(data.products)) {
-        appState.products = data.products;
-        appState.productsAt = Date.now();
-      }
+      if (Array.isArray(data.products))
+        applyProductPayload({ products: data.products, settings: data.productSettings });
       appState.loadedAt = Date.now();
       appState.categories = data.categories;
       appState.loaded = true;
@@ -155,27 +156,106 @@ export function openStoreDianping(store) {
 
 export function refreshCatalog(force=false) { return loadBootstrap(force).catch(() => null); }
 
-// 产品封面既支持后台上传的 /uploads、/static 路径，也兼容原有的 editorial 图片键（如 cavizero）。
-export function productImage(image) {
+// —— 产品介绍：统一状态写入 + 请求顺序校验 + 页面可见性轮询 ——
+
+// 站内图片路径（不带域名，可直接保存回后台）。兼容早期 editorial 短名称（如 cavizero）。
+export function productImagePath(image) {
   if (!image) return "";
   if (/^[a-z0-9][a-z0-9-]{0,40}$/i.test(image))
     return `/static/images/editorial/v1/product-${image}.jpg`;
-  return assetUrl(image);
+  return image;
+}
+
+// 用于 <image src>：站内路径补全小程序域名。
+export function productImage(image) {
+  return assetUrl(productImagePath(image));
+}
+
+let productRequestSeq = 0;
+
+// 唯一写入入口：产品列表、栏目设置、加载成功标记一次性更新，避免状态互相覆盖。
+function applyProductPayload(payload) {
+  const data = Array.isArray(payload) ? { products: payload } : (payload || {});
+  if (Array.isArray(data.products)) appState.products = data.products;
+  if (data.settings && typeof data.settings === "object")
+    appState.productSettings = { ...appState.productSettings, ...data.settings };
+  appState.productsLoaded = true;
+  appState.productsError = "";
+  appState.productsAt = Date.now();
 }
 
 export function loadProducts(force = false) {
-  if (!force && Date.now() - appState.productsAt < 5000)
+  // 在途请求直接复用，强制刷新也不会并发发出第二个请求。
+  if (appState.productsLoading) return appState.productsLoading;
+  if (!force && appState.productsLoaded && Date.now() - appState.productsAt < 5000)
     return Promise.resolve(appState.products);
-  if (appState.productsLoading && !force) return appState.productsLoading;
-  appState.productsLoading = request("/products")
+  const seq = ++productRequestSeq;
+  const pending = request("/products")
     .then((data) => {
-      appState.products = Array.isArray(data) ? data : [];
-      appState.productsAt = Date.now();
+      // 只允许最新一次请求写入，晚到的旧响应直接丢弃。
+      if (seq === productRequestSeq) applyProductPayload(data);
       return appState.products;
     })
-    .catch(() => appState.products)
+    .catch((error) => {
+      if (seq === productRequestSeq) appState.productsError = error.message;
+      return appState.products;
+    })
     .finally(() => {
-      appState.productsLoading = null;
+      if (appState.productsLoading === pending) appState.productsLoading = null;
     });
-  return appState.productsLoading;
+  appState.productsLoading = pending;
+  return pending;
+}
+
+// 轮询只在页面可见时发请求，回到前台立即刷新一次。
+let productPollTimer = null;
+let productPollRefs = 0;
+let productVisibilityBound = false;
+
+function productPageVisible() {
+  // #ifdef H5
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
+  // #endif
+  try {
+    const pages = getCurrentPages();
+    const route = pages[pages.length - 1]?.route;
+    if (route && route !== "pages/index/index") return false;
+  } catch {
+    /* 取不到页面栈时按可见处理 */
+  }
+  return true;
+}
+
+function bindProductVisibility() {
+  if (productVisibilityBound) return;
+  productVisibilityBound = true;
+  // #ifdef H5
+  if (typeof document !== "undefined")
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadProducts(true);
+    });
+  // #endif
+  if (typeof uni !== "undefined" && typeof uni.onAppShow === "function")
+    uni.onAppShow(() => loadProducts(true));
+}
+
+export function startProductsPolling(interval = 5000) {
+  bindProductVisibility();
+  productPollRefs += 1;
+  if (!productPollTimer)
+    productPollTimer = setInterval(() => {
+      if (productPageVisible()) loadProducts(true);
+    }, interval);
+  if (productPageVisible()) loadProducts(true);
+  let stopped = false;
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    productPollRefs -= 1;
+    if (productPollRefs <= 0) {
+      productPollRefs = 0;
+      clearInterval(productPollTimer);
+      productPollTimer = null;
+    }
+  };
 }

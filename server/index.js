@@ -48,7 +48,7 @@ import {
 } from "./membership.js";
 import { serviceCategories } from "./catalog.js";
 
-import { installContent, contentData, getActivity, publicProducts, PRIVACY_VERSION } from './content.js';
+import { installContent, contentData, getActivity, publicProducts, publicProductSettings, PRIVACY_VERSION } from './content.js';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -301,6 +301,7 @@ app.get("/api/bootstrap", (_req, res) => {
       services,
       categories: ["全部", ...serviceCategories],
       products: publicProducts(),
+      productSettings: publicProductSettings(),
       ...contentData(),
     },
   });

@@ -62,6 +62,22 @@ if (!db.prepare('SELECT name FROM content_migrations WHERE name=?').get('product
     db.prepare('INSERT INTO content_migrations(name) VALUES (?)').run('product-stories-v1');
   })();
 }
+db.exec(`CREATE TABLE IF NOT EXISTS product_settings(
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  payload TEXT NOT NULL DEFAULT '{}',
+  revision INTEGER DEFAULT 1,
+  updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);`);
+export const PRODUCT_SETTINGS_DEFAULTS = {
+  kicker: '产品与护理 · 精选档案',
+  title: '好护理，从了解开始',
+  subtitle: '看懂产品特点，找到适合自己的护理方向',
+  footer: '产品特点供了解参考，具体护理组合与适用情况请咨询门店。',
+  cta: '聊聊你的护理需求',
+};
+db.transaction(() => {
+  db.prepare('INSERT OR IGNORE INTO product_settings(id,payload) VALUES (1,?)').run(JSON.stringify(PRODUCT_SETTINGS_DEFAULTS));
+})();
 export const PRIVACY_VERSION = '2026-12-02';
 export function publicProduct(row) {
   const payload = JSON.parse(row.payload || '{}');
@@ -82,6 +98,14 @@ export function publicProduct(row) {
 }
 export function publicProducts() {
   return db.prepare('SELECT * FROM product_stories WHERE active=1 ORDER BY sort_order,rowid').all().map(publicProduct);
+}
+export function publicProductSettings() {
+  const row = db.prepare('SELECT * FROM product_settings WHERE id=1').get();
+  const payload = JSON.parse(row?.payload || '{}');
+  const settings = {};
+  for (const key of Object.keys(PRODUCT_SETTINGS_DEFAULTS))
+    settings[key] = typeof payload[key] === 'string' && payload[key].trim() ? payload[key] : PRODUCT_SETTINGS_DEFAULTS[key];
+  return settings;
 }
 export function publicActivity(row) {
   const item = {...JSON.parse(row.payload),id:row.id,kind:row.kind,active:row.active,revision:row.revision};
@@ -169,6 +193,14 @@ function productImage(value) {
   if(/^\/(static|uploads)\/[\w\-./]+\.(jpg|jpeg|png|webp)$/i.test(value)&&!value.includes('..')) return value;
   fail('请使用上传后的图片或项目现有图片');
 }
+function validateProductSettings(input) {
+  validCopy(input);
+  const out = {};
+  const limits = { kicker: 40, title: 80, subtitle: 200, footer: 300, cta: 40 };
+  for (const [key, max] of Object.entries(limits)) out[key] = textValue(input?.[key] ?? '', max);
+  if (!out.title) fail('请填写产品栏目标题');
+  return JSON.stringify(out);
+}
 function validateProduct(input, existing) {
   const v={...existing,...input};
   validCopy(input);
@@ -227,8 +259,25 @@ export function installContent(app,uploadDirectory) {
     res.json({data:{success:true}});
   }));
   app.get('/api/admin/content-history',requireStaff,requireAdmin,(_req,res)=>res.json({data:db.prepare('SELECT id,entity,entity_id,account_id,created_at FROM content_history ORDER BY id DESC LIMIT 100').all()}));
-  app.get('/api/products',(_req,res)=>res.json({data:publicProducts()}));
+  app.get('/api/products',(_req,res)=>res.json({data:{products:publicProducts(),settings:publicProductSettings()}}));
   app.get('/api/admin/products',requireStaff,requireAdmin,(_req,res)=>res.json({data:db.prepare('SELECT * FROM product_stories ORDER BY sort_order,rowid').all().map(publicProduct)}));
+  app.get('/api/admin/product-settings',requireStaff,requireAdmin,(_req,res)=>{
+    const row=db.prepare('SELECT * FROM product_settings WHERE id=1').get();
+    res.json({data:{...publicProductSettings(),revision:row?.revision??1}});
+  });
+  app.patch('/api/admin/product-settings',requireStaff,requireAdmin,route((req,res)=>{
+    const row=db.prepare('SELECT * FROM product_settings WHERE id=1').get();
+    const revision=Number(req.body.revision);
+    if(!Number.isInteger(revision)) fail('缺少内容版本号，请刷新后重试',400);
+    if(revision!==row.revision) fail('内容已被其他人修改，请重新打开编辑',409);
+    const payload=validateProductSettings(req.body);
+    db.transaction(()=>{
+      const result=db.prepare('UPDATE product_settings SET payload=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=1 AND revision=?').run(payload,revision);
+      if(result.changes===0) fail('内容已被其他人修改，请重新打开编辑',409);
+      audit('product-settings',1,JSON.parse(payload),req.account.id);
+    })();
+    res.json({data:{success:true}});
+  }));
   app.post('/api/admin/products',requireStaff,requireAdmin,route((req,res)=>{
     const v=validateProduct(req.body);const id=crypto.randomUUID();
     db.prepare('INSERT INTO product_stories(id,payload,active,sort_order) VALUES (?,?,?,?)').run(id,v.payload,v.active,JSON.parse(v.payload).sortOrder);
@@ -237,9 +286,15 @@ export function installContent(app,uploadDirectory) {
   }));
   app.patch('/api/admin/products/:id',requireStaff,requireAdmin,route((req,res)=>{
     const row=db.prepare('SELECT * FROM product_stories WHERE id=?').get(req.params.id);if(!row) fail('产品不存在',404);
-    if(Number(req.body.revision)!==row.revision) fail('内容已被其他人修改，请重新打开编辑',409);
+    const revision=Number(req.body.revision);
+    if(!Number.isInteger(revision)) fail('缺少内容版本号，请刷新后重试',400);
+    if(revision!==row.revision) fail('内容已被其他人修改，请重新打开编辑',409);
     const v=validateProduct(req.body,publicProduct(row));
-    db.transaction(()=>{audit('product',row.id,publicProduct(row),req.account.id);db.prepare('UPDATE product_stories SET payload=?,active=?,sort_order=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=?').run(v.payload,v.active,JSON.parse(v.payload).sortOrder,row.id);})();
+    db.transaction(()=>{
+      const result=db.prepare('UPDATE product_stories SET payload=?,active=?,sort_order=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=?').run(v.payload,v.active,JSON.parse(v.payload).sortOrder,row.id,revision);
+      if(result.changes===0) fail('内容已被其他人修改，请重新打开编辑',409);
+      audit('product',row.id,publicProduct(row),req.account.id);
+    })();
     res.json({data:{success:true}});
   }));
   app.post('/api/admin/services',requireStaff,requireAdmin,route((req,res)=>{

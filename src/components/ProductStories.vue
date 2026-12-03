@@ -2,29 +2,40 @@
 import MotionDisclosure from "./MotionDisclosure.vue";
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import AppIcon from './AppIcon.vue';
-import { appState, loadProducts, productImage } from '../store.js';
-import { products as fallbackProducts } from '../data/product-stories.js';
+import { appState, startProductsPolling, productImage } from '../store.js';
+import { products as fallbackProducts, productStorySettings } from '../data/product-stories.js';
+
 const expanded = ref('');
-// 优先使用后台维护的数据；接口无数据或请求失败时回落到本地兜底内容。
+
+// 尚未成功加载过（首屏 / 接口异常）才用本地兜底；一旦接口成功返回，哪怕是空数组也以接口为准。
 const products = computed(() =>
-  appState.products.length ? appState.products : fallbackProducts,
+  appState.productsLoaded ? appState.products : fallbackProducts,
 );
-let timer = null;
+
+// 栏目文案：后台设置优先，空值回落到默认文案。
+const settings = computed(() => {
+  const merged = { ...productStorySettings };
+  const remote = appState.productSettings || {};
+  for (const key of Object.keys(merged))
+    if (typeof remote[key] === 'string' && remote[key].trim()) merged[key] = remote[key];
+  return merged;
+});
+
+let stopPolling = null;
 onMounted(() => {
-  loadProducts(true);
-  // 运营后台保存后，顾客端约 5 秒内同步
-  timer = setInterval(() => loadProducts(true), 5000);
+  // 页面可见时每 5 秒同步一次，隐藏/切后台自动停止，回到前台立即刷新
+  stopPolling = startProductsPolling(5000);
 });
 onUnmounted(() => {
-  if (timer) clearInterval(timer);
-  timer = null;
+  if (stopPolling) stopPolling();
+  stopPolling = null;
 });
 function openConsult() { uni.navigateTo({ url: '/pages/consult/index' }); }
 </script>
 
 <template>
-  <view class="product-stories">
-    <view class="stories-heading"><text class="stories-kicker">产品与护理 · 精选档案</text><text class="stories-title">好护理，从了解开始</text><text class="stories-subtitle">看懂产品特点，找到适合自己的护理方向</text></view>
+  <view v-if="products.length" class="product-stories">
+    <view class="stories-heading"><text class="stories-kicker">{{ settings.kicker }}</text><text class="stories-title">{{ settings.title }}</text><text class="stories-subtitle">{{ settings.subtitle }}</text></view>
     <view class="stories-list">
       <view v-for="(product,index) in products" :key="product.id" class="product-story">
         <view class="product-visual" :class="{ equipment: index < 2 }"><image v-if="product.image" :src="productImage(product.image)" mode="aspectFill" /><text class="product-number">0{{ index + 1 }}</text></view>
@@ -35,7 +46,7 @@ function openConsult() { uni.navigateTo({ url: '/pages/consult/index' }); }
         </view>
       </view>
     </view>
-    <view class="stories-footer"><text>产品特点供了解参考，具体护理组合与适用情况请咨询门店。</text><button @click="openConsult">聊聊你的护理需求 <AppIcon name="ArrowRight" :size="16" /></button></view>
+    <view class="stories-footer"><text v-if="settings.footer">{{ settings.footer }}</text><button @click="openConsult">{{ settings.cta }} <AppIcon name="ArrowRight" :size="16" /></button></view>
   </view>
 </template>
 <style scoped lang="scss">

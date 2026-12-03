@@ -6,11 +6,13 @@ import AdminNav from '../../components/AdminNav.vue';
 import ImageUpload from '../../components/ImageUpload.vue';
 import { request, toast } from '../../api.js';
 import { staffAccount } from '../../admin.js';
-import { productImage } from '../../store.js';
+import { productImage, productImagePath } from '../../store.js';
 
 const account = ref(null);
 const rows = ref([]);
 const editing = ref(null);
+const settings = ref(null);
+const settingsEditing = ref(null);
 const busy = ref(false);
 const error = ref('');
 
@@ -23,17 +25,27 @@ onLoad(async () => {
 async function load() {
   error.value = '';
   try {
-    rows.value = await request('/admin/products');
+    const [list, config] = await Promise.all([
+      request('/admin/products'),
+      request('/admin/product-settings'),
+    ]);
+    rows.value = list;
+    settings.value = config;
   } catch (e) {
     error.value = e.message;
   }
 }
 
+// 统一成完整站内图片路径再进编辑态，预览与保存都只处理一种格式。
 function edit(item) {
   editing.value = {
     ...JSON.parse(JSON.stringify(item)),
     tagsInput: (item.tags || []).join('\n'),
-    blocks: (item.blocks || []).map((block) => ({ ...block })),
+    image: productImagePath(item.image),
+    blocks: (item.blocks || []).map((block) => ({
+      ...block,
+      image: productImagePath(block.image),
+    })),
   };
 }
 
@@ -114,6 +126,37 @@ async function toggle(item) {
     toast(e.message);
   }
 }
+
+function editSettings() {
+  settingsEditing.value = { ...settings.value };
+}
+
+async function saveSettings() {
+  if (busy.value) return;
+  const data = settingsEditing.value;
+  if (!String(data.title || '').trim()) return toast('请填写栏目主标题');
+  busy.value = true;
+  try {
+    await request('/admin/product-settings', {
+      method: 'PATCH',
+      data: {
+        kicker: data.kicker,
+        title: data.title,
+        subtitle: data.subtitle,
+        footer: data.footer,
+        cta: data.cta,
+        revision: data.revision,
+      },
+    });
+    settingsEditing.value = null;
+    await load();
+    toast('栏目文案已保存，顾客端约 5 秒内更新', 'success');
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    busy.value = false;
+  }
+}
 </script>
 
 <template>
@@ -121,7 +164,17 @@ async function toggle(item) {
     <AppHeader title="产品介绍" subtitle="PRODUCT STORIES" />
     <AdminNav active="products" :role="account?.role" />
     <view v-if="account?.role === 'admin'" class="content cms-content">
-      <view class="notice">维护首页「产品与护理」的内容：名称、副标题、介绍、标签、封面、详细图文、排序与上下架。保存后顾客端约 5 秒内更新。</view>
+      <view class="notice">维护首页「产品与护理」的内容：栏目文案、名称、副标题、介绍、标签、封面、详细图文、排序与上下架。保存后顾客端约 5 秒内更新。</view>
+      <view v-if="settings" class="card cms-settings">
+        <view class="cms-row-copy">
+          <text class="cms-title">{{ settings.title }}</text>
+          <text class="cms-note">{{ settings.kicker }}</text>
+          <text class="cms-note">{{ settings.subtitle }}</text>
+          <text class="cms-note">底部说明：{{ settings.footer }}</text>
+          <text class="cms-note">咨询按钮：{{ settings.cta }}</text>
+        </view>
+        <button @click="editSettings">编辑栏目文案</button>
+      </view>
       <view class="cms-actions">
         <button class="primary-button" @click="create">新增产品</button>
       </view>
@@ -171,6 +224,23 @@ async function toggle(item) {
         <button class="primary-button" :disabled="busy" @click="save">{{ busy ? '正在保存' : '保存产品介绍' }}</button>
       </view>
     </view>
+
+    <view v-if="settingsEditing" class="cms-mask">
+      <view class="cms-editor">
+        <view class="cms-heading">
+          <text>编辑栏目文案</text>
+          <button :disabled="busy" @click="settingsEditing = null">关闭</button>
+        </view>
+        <scroll-view scroll-y class="cms-scroll">
+          <view class="field"><text class="field-label">栏目名</text><input class="input" v-model="settingsEditing.kicker" maxlength="40" placeholder="产品与护理 · 精选档案" /></view>
+          <view class="field"><text class="field-label">主标题</text><input class="input" v-model="settingsEditing.title" maxlength="80" placeholder="好护理，从了解开始" /></view>
+          <view class="field"><text class="field-label">副标题</text><input class="input" v-model="settingsEditing.subtitle" maxlength="200" /></view>
+          <view class="field"><text class="field-label">底部说明</text><textarea class="textarea" v-model="settingsEditing.footer" maxlength="300" /></view>
+          <view class="field"><text class="field-label">咨询按钮文案</text><input class="input" v-model="settingsEditing.cta" maxlength="40" /></view>
+        </scroll-view>
+        <button class="primary-button" :disabled="busy" @click="saveSettings">{{ busy ? '正在保存' : '保存栏目文案' }}</button>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -179,6 +249,8 @@ async function toggle(item) {
 .cms-actions { display: flex; gap: 12px; margin: 20px 0; }
 .cms-actions button { padding: 0 16px; }
 .cms-row { display: flex; gap: 14px; align-items: center; margin: 12px 0; padding: 16px; }
+.cms-settings { display: flex; gap: 14px; align-items: flex-start; margin: 12px 0; padding: 16px; }
+.cms-settings button { min-height: 44px; font-size: 13px; color: var(--brand); flex-shrink: 0; }
 .cms-thumb { width: 72px; height: 72px; flex-shrink: 0; background: var(--ds-bg-warm); }
 .cms-row-copy { flex: 1; min-width: 0; }
 .cms-title { display: block; font-size: 18px; font-family: var(--font-display); line-height: 1.6; }
