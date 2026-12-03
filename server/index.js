@@ -38,7 +38,6 @@ import { listRemoteModels, AiError } from "./ai.js";
 import {
   joinMember,
   getMemberProfile,
-  claimBenefit,
   addPoints,
   awardVisitPoints,
   levelForSpend,
@@ -410,19 +409,16 @@ app.patch("/api/member/profile", requireUser, consentRequired, (req, res) => {
   });
 });
 
-app.post("/api/member/benefits/:code/claim", requireUser, (req, res) => {
-  try {
-    res.status(201).json({
-      data: claimBenefit(
-        req.session.user.id,
-        req.params.code,
-        req.body.storeId,
-      ),
-    });
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-});
+// 权益领取随核销一并下线：不再写入 benefit_claims，也不返回新的权益码。
+// 历史领取记录仍可通过后台 /api/admin/benefits 查询。
+app.post("/api/member/benefits/:code/claim", requireUser, (_req, res) =>
+  res.status(410).json({
+    error: {
+      code: "FEATURE_RETIRED",
+      message: "权益领取与核销功能已下线，会员权益改为介绍展示，历史领取记录仍可查询",
+    },
+  }),
+);
 
 app.get("/api/admin/dashboard", requireStaff, (req, res) => {
   const storeId = staffStoreId(req);

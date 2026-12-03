@@ -84,7 +84,7 @@ test("完善资料、免费入会、50 积分和重复入会幂等", async () =>
   assert.equal(profile.body.data.level.name, "新朋友");
 });
 
-test("权益领取幂等、领取记录可查，权益核销接口已下线", async () => {
+test("权益领取已下线返回 410，不写领取记录，历史记录仍可查询", async () => {
   const admin = await api("/auth/staff", {
     method: "POST",
     body: { username: "admin", password: "Xsl@2026" },
@@ -97,22 +97,37 @@ test("权益领取幂等、领取记录可查，权益核销接口已下线", as
   storeToken = staff.body.data.token;
   const newMembers = await api("/admin/members", { token: adminToken });
   assert.ok(newMembers.body.data.some((item) => item.name === "会员测试"));
+
+  // 领取前先记录历史领取数量
+  const beforeClaims = await api("/admin/benefits", { token: adminToken });
+  assert.ok(Array.isArray(beforeClaims.body.data));
+  const beforeCount = beforeClaims.body.data.length;
+
   const claimed = await api("/member/benefits/welcome/claim", {
     method: "POST",
     token: userToken,
     body: { storeId: 1 },
   });
-  assert.equal(claimed.status, 201);
-  const claimId = claimed.body.data.id;
+  assert.equal(claimed.status, 410);
+  assert.equal(claimed.body.error.code, "FEATURE_RETIRED");
+  // 不再返回新的权益码
+  assert.equal(claimed.body.data, undefined);
+
   const duplicate = await api("/member/benefits/welcome/claim", {
     method: "POST",
     token: userToken,
     body: { storeId: 1 },
   });
-  assert.equal(duplicate.status, 400);
+  assert.equal(duplicate.status, 410);
+  assert.equal(duplicate.body.error.code, "FEATURE_RETIRED");
+
+  // 领取记录数量不变，且历史查询仍可用
+  const afterClaims = await api("/admin/benefits", { token: adminToken });
+  assert.equal(afterClaims.body.data.length, beforeCount);
+
   // 跨店越权与正常核销都已下线：一律 410，且不改变领取记录状态
   for (const token of [storeToken, adminToken]) {
-    const retired = await api(`/admin/benefits/${claimId}/use`, {
+    const retired = await api(`/admin/benefits/1/use`, {
       method: "POST",
       token,
       body: {},
@@ -120,10 +135,8 @@ test("权益领取幂等、领取记录可查，权益核销接口已下线", as
     assert.equal(retired.status, 410);
     assert.equal(retired.body.error.code, "FEATURE_RETIRED");
   }
-  const claims = await api("/admin/benefits", { token: adminToken });
-  const stored = claims.body.data.find((item) => item.id === claimId);
-  assert.equal(stored.status, "claimed");
-  assert.equal(stored.used_at, null);
+  const finalClaims = await api("/admin/benefits", { token: adminToken });
+  assert.equal(finalClaims.body.data.length, beforeCount);
 });
 
 test("后台积分调整留痕，旧核销接口不再产生消费与积分记录", async () => {
