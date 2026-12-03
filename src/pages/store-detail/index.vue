@@ -175,7 +175,7 @@ function preview(image) {
   align-items: center;
   gap: 10px;
   background: var(--color-bg-warm);
-  color: var(--accent);
+  color: var(--color-accent-strong);
   border-radius: 0;
 }
 .store-rank view {

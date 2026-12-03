@@ -2,19 +2,23 @@
    配色：暖白底 / 炭黑主色 / 香槟棕强调。成功=蓝灰，错误=砖红。
    规则：
    1. 界面任何颜色都必须引用 --color-* 变量，禁止在页面里写死色值；
-   2. 香槟棕只用于细线、标记、短标签等小面积强调，不用于大段小字正文；
-   3. 产品/门店实拍照片保留本身色彩，不做偏色处理。 */
+   2. 香槟棕 --color-accent（3.57:1）只用于细线、标记、色块等小面积装饰，
+      不用于 16px 以下文字；小字要暖色调时改用 --color-accent-strong（5.3:1）；
+   3. 9-12px 信息文字用 --color-text-secondary（5.0:1）或 --color-text-tertiary（4.7:1），
+      两者对暖白底 #f6f2ec 与卡片 #fffcf8 均 ≥ 4.5:1；
+   4. 产品/门店实拍照片保留本身色彩，不做偏色处理。 */
 
 page {
   /* 底色与表面 */
   --color-bg: #f6f2ec;             /* 页面底色 · 暖白 */
-  --color-bg-warm: #f1ebe2;        /* 暖白加深 · 分区/次级表面 */
+  --color-bg-warm: #f1ebe2;        /* 暖白加深 · 分区/次级表面/悬停底色 */
   --color-surface: #fffcf8;        /* 卡片 */
 
-  /* 文字 */
-  --color-text: #292524;           /* 主文字 */
-  --color-text-secondary: #70665f; /* 次级文字 */
-  --color-text-tertiary: #9a9089;  /* 说明/英文小字 */
+  /* 文字（括号内为对 --color-bg / --color-bg-warm 的对比度） */
+  --color-text: #292524;           /* 主文字 13.6:1 / 12.8:1 */
+  --color-text-secondary: #6a615a; /* 次级文字 5.4:1 / 5.1:1 · 正文小字、时间、说明 */
+  --color-text-tertiary: #70665f;  /* 三级文字 5.0:1 / 4.7:1 · 9-12px 补充信息
+                                      原 #9a9089 仅 2.8:1，已弃用 */
   --color-text-inverse: #fffcf8;   /* 深底上的文字 */
 
   /* 线条 */
@@ -26,9 +30,9 @@ page {
   --color-primary-hover: #1c1917;
   --color-on-primary: #fffcf8;
 
-  /* 强调 · 香槟棕（小面积点缀） */
-  --color-accent: #9b795b;
-  --color-accent-strong: #7c5e44;
+  /* 强调 · 香槟棕（小面积点缀，不用于小字正文） */
+  --color-accent: #9b795b;         /* 3.57:1 · 仅线条/色块/大字号装饰 */
+  --color-accent-strong: #7c5e44;  /* 5.3:1 · 需要暖色的小字标签 */
   --color-accent-soft: #efe4d8;
 
   /* 状态色 */
@@ -41,9 +45,37 @@ page {
   --color-danger-line: #e3c7c1;
 
   /* 遮罩与阴影 */
-  --color-mask: rgba(41, 37, 36, 0.55);
+  --color-mask: rgba(41, 37, 36, 0.55);         /* 弹窗/抽屉 */
+  --color-mask-deep: rgba(28, 25, 23, 0.9);     /* 大图预览：需接近不透明 */
   --color-scrim-soft: rgba(41, 37, 36, 0.12);   /* 图片上的浅遮罩 */
+  --color-scrim-medium: rgba(41, 37, 36, 0.28); /* 图片上的圆形控件底 */
   --color-scrim-strong: rgba(41, 37, 36, 0.78); /* 图片文字区深遮罩 */
   --shadow-soft: 0 8px 24px rgba(90, 74, 58, 0.09);
   --shadow-focus: 0 0 0 3px rgba(155, 121, 91, 0.16);
+
+  /* 深底（图片/海报）上的反白元素 */
+  --color-inverse-subtle: rgba(255, 252, 248, 0.08); /* 半透明按钮底 */
+  --color-inverse-hover: rgba(255, 252, 248, 0.18);  /* 按下/悬停 */
+  --color-inverse-line: rgba(255, 252, 248, 0.32);   /* 描边 */
+  --color-inverse-muted: rgba(255, 252, 248, 0.72);  /* 反白小字 */
+  --color-focus-inverse: #e4d6aa;                    /* 深底上的焦点环 */
+
+  /* 周年礼遇封面（海报式卡片，四种色调；非品牌主色，仅该组件使用） */
+  --color-cover-champagne: #eae0cc;
+  --color-cover-champagne-ink: #514632;
+  --color-cover-champagne-line: rgba(81, 70, 50, 0.24);
+  --color-cover-champagne-number: #8f7753;
+  --color-cover-sand: #e8ddd0;
+  --color-cover-sand-ink: #4a3b2e;
+  --color-cover-sand-line: rgba(122, 94, 68, 0.26);
+  --color-cover-sand-number: #9b795b;
+  --color-cover-umber: #745e4d;
+  --color-cover-umber-ink: #fff2de;
+  --color-cover-umber-line: rgba(255, 242, 222, 0.3);
+  --color-cover-umber-number: #e1c7a0;
+  --color-cover-ink: #2b2926;
+  --color-cover-ink-text: #f6efe6;
+  --color-cover-ink-line: rgba(246, 239, 230, 0.26);
+  --color-cover-ink-number: #c8a684;
+  --color-cover-shadow: rgba(50, 43, 30, 0.55);
 }

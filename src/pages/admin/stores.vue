@@ -5,6 +5,7 @@ import AppHeader from "../../components/AppHeader.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import AdminNav from "../../components/AdminNav.vue";
 import { request, toast } from "../../api.js";
+import { DANGER_COLOR } from "../../config.js";
 import { staffAccount } from "../../admin.js";
 import { loadBootstrap } from "../../store.js";
 const account = ref(null);
@@ -101,7 +102,7 @@ function deleteStore(store) {
     title: "删除门店",
     content: `确认删除「${store.name}」？删除后不可恢复。`,
     confirmText: "删除",
-    confirmColor: "#a25348",
+    confirmColor: DANGER_COLOR,
     success: async (result) => {
       if (!result.confirm) return;
       try {

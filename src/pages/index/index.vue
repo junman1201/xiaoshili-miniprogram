@@ -201,7 +201,7 @@ function category(value) {
 .brand-colophon { display:flex; flex-direction:column; align-items:center; gap:16px; padding:40px 24px 18px; }
 .brand-colophon image { width:80px; height:66px; opacity:.8; }
 .brand-colophon text { font-size:10px; letter-spacing:2px; color:var(--muted); }
-.modal-mask { position:fixed; z-index:100; inset:0; background:rgba(34,34,30,.55); display:flex; align-items:center; justify-content:center; padding:24px; }
+.modal-mask { position:fixed; z-index:100; inset:0; background:var(--color-mask); display:flex; align-items:center; justify-content:center; padding:24px; }
 .privacy-dialog { width:100%; max-width:380px; padding:28px 24px 18px; background:var(--cream); display:flex; flex-direction:column; align-items:center; border-radius:4px; }
 .privacy-icon { width:54px; height:54px; border-radius:50%; border:1px solid var(--line); color:var(--brand); display:flex; align-items:center; justify-content:center; }
 .privacy-title { font-family:var(--font-display); font-size:21px; margin-top:20px; }

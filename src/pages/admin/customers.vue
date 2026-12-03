@@ -225,7 +225,7 @@ const totalVisits = computed(() =>
 }
 .customer-stats view text:last-child {
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .customer-search {
   display: flex;
@@ -297,7 +297,7 @@ const totalVisits = computed(() =>
 .customer-last {
   display: block;
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
   margin-top: 7px;
 }
 .drawer-mask {
@@ -353,7 +353,7 @@ const totalVisits = computed(() =>
 }
 .drawer-stats view text:last-child {
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .customer-info {
   display: flex;
@@ -390,7 +390,7 @@ const totalVisits = computed(() =>
 }
 .visit-list > view > view text:last-child {
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .visit-list > view > text {
   font-size: 12px;

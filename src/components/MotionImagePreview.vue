@@ -161,17 +161,17 @@ defineExpose({ open, close });
 .image-preview-trigger:focus-visible { outline:2px solid var(--brand,#292524); outline-offset:4px; }
 .preview-source-hidden { opacity:0; }
 .image-preview { position:fixed; inset:0; z-index:10020; --preview-ease:cubic-bezier(.22,1,.36,1); }
-.image-preview-backdrop { position:absolute; inset:0; opacity:0; background:rgba(23,25,20,.86); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:opacity .36s ease; }
+.image-preview-backdrop { position:absolute; inset:0; opacity:0; background:var(--color-mask-deep); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); transition:opacity .36s ease; }
 .image-preview-frame { position:absolute; transform:var(--preview-from); clip-path:var(--preview-crop); transition:transform .36s var(--preview-ease),clip-path .36s var(--preview-ease); will-change:transform; }
 .image-preview-frame image { width:100%; height:100%; display:block; }
-.image-preview-close { position:absolute; top:calc(18px + env(safe-area-inset-top)); right:18px; margin:0; width:46px; height:46px; min-height:46px; padding:0; display:flex; align-items:center; justify-content:center; color:#f8f5ec; background:rgba(248,245,236,.08); border:1px solid rgba(248,245,236,.3); border-radius:50%; opacity:0; transform:translateY(-6px); transition:opacity .18s ease,transform .18s var(--preview-ease),background-color .18s ease; }
+.image-preview-close { position:absolute; top:calc(18px + env(safe-area-inset-top)); right:18px; margin:0; width:46px; height:46px; min-height:46px; padding:0; display:flex; align-items:center; justify-content:center; color:var(--color-text-inverse); background:var(--color-inverse-subtle); border:1px solid var(--color-inverse-line); border-radius:50%; opacity:0; transform:translateY(-6px); transition:opacity .18s ease,transform .18s var(--preview-ease),background-color .18s ease; }
 .image-preview-close::after { border:none; }
-.image-preview-close:focus-visible { outline:2px solid #e4d6aa; outline-offset:4px; }
-.image-preview-close:active { background:rgba(248,245,236,.18); }
-.image-preview-hint { position:absolute; bottom:calc(24px + env(safe-area-inset-bottom)); left:16px; right:16px; display:flex; flex-direction:column; align-items:center; gap:8px; color:rgba(248,245,236,.72); font-size:11px; letter-spacing:2px; pointer-events:none; opacity:0; transform:translateY(8px); transition:opacity .18s ease,transform .18s var(--preview-ease); }
-.image-preview-detail { display:flex; align-items:center; gap:9px; padding:0 18px; min-height:44px; color:#f8f5ec; background:rgba(248,245,236,.08); border:1px solid rgba(248,245,236,.3); border-radius:24px; font-size:12px; pointer-events:auto; }
+.image-preview-close:focus-visible { outline:2px solid var(--color-focus-inverse); outline-offset:4px; }
+.image-preview-close:active { background:var(--color-inverse-hover); }
+.image-preview-hint { position:absolute; bottom:calc(24px + env(safe-area-inset-bottom)); left:16px; right:16px; display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--color-inverse-muted); font-size:11px; letter-spacing:2px; pointer-events:none; opacity:0; transform:translateY(8px); transition:opacity .18s ease,transform .18s var(--preview-ease); }
+.image-preview-detail { display:flex; align-items:center; gap:9px; padding:0 18px; min-height:44px; color:var(--color-text-inverse); background:var(--color-inverse-subtle); border:1px solid var(--color-inverse-line); border-radius:24px; font-size:12px; pointer-events:auto; }
 .image-preview-detail::after { border:none; }
-.image-preview-detail:focus-visible { outline:2px solid #e4d6aa; outline-offset:4px; }
+.image-preview-detail:focus-visible { outline:2px solid var(--color-focus-inverse); outline-offset:4px; }
 .is-expanded .image-preview-backdrop { opacity:1; }
 .is-expanded .image-preview-frame { transform:translate(0,0) scale(1); clip-path:inset(0); transition-duration:.52s; }
 .is-expanded .image-preview-close,.is-expanded .image-preview-hint { opacity:1; transform:none; transition-delay:.16s; }

@@ -46,7 +46,7 @@
 @keyframes room-route-accent { 0% { transform:scaleX(0); opacity:1; } 65% { transform:scaleX(1); opacity:1; } 100% { transform:scaleX(1); opacity:0; } }
 @keyframes room-touch { from { transform:translate(-50%,-50%) scale(.25); opacity:.85; } to { transform:translate(-50%,-50%) scale(2.6); opacity:0; } }
 @media(hover:hover) and (pointer:fine) {
-  .motion-page .service-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(34,34,30,.06); }
+  .motion-page .service-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(90,74,58,.08); }
   .motion-page .series-row:hover .app-icon,.motion-page .setting-row:hover > .app-icon:last-child,.motion-page .activity-consult-button:hover .app-icon { transform:translateX(4px); }
   .motion-page .series-row .app-icon,.motion-page .setting-row > .app-icon:last-child,.motion-page .activity-consult-button .app-icon { transition:transform .24s var(--motion-ease); }
 }

@@ -154,8 +154,8 @@ function member() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  background: rgba(15, 31, 26, 0.25);
+  color: var(--color-text-inverse);
+  background: var(--color-scrim-medium);
   border-radius: 50%;
 }
 .detail-image {

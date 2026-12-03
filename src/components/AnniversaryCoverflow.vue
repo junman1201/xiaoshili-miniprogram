@@ -116,8 +116,8 @@ onUnmounted(() => {
 <style scoped lang="scss">
 .anniversary-section { padding-top:30px; overflow:hidden; }
 .anniversary-heading { text-align:center; padding:0 24px; }
-.anniversary-eyebrow { display:flex; align-items:center; justify-content:center; gap:12px; color:#807056; font-size:9px; letter-spacing:2px; }
-.anniversary-eyebrow view { width:22px; height:1px; background:#c8bca3; }
+.anniversary-eyebrow { display:flex; align-items:center; justify-content:center; gap:12px; color:var(--color-accent-strong); font-size:9px; letter-spacing:2px; }
+.anniversary-eyebrow view { width:22px; height:1px; background:var(--color-line-strong); }
 .anniversary-title { display:block; margin-top:16px; font-family:var(--font-display); font-size:29px; letter-spacing:2px; line-height:1.5; }
 .anniversary-intro { display:block; font-size:12px; color:var(--muted); margin-top:10px; letter-spacing:1px; }
 .coverflow-stage { max-width:940px; margin:18px auto 0; }
@@ -127,10 +127,10 @@ onUnmounted(() => {
 .cover-frame.is-before { transform:perspective(1100px) translateX(9px) rotateY(13deg) scale(.88); }
 .cover-frame.is-after { transform:perspective(1100px) translateX(-9px) rotateY(-13deg) scale(.88); }
 .cover-frame.is-active { transform:perspective(1100px) scale(1); opacity:1; }
-.anniversary-cover { --cover-bg:#eae0cc; --cover-ink:#514632; --cover-line:rgba(81,70,50,.24); --cover-number:#8f7753; position:relative; height:100%; width:100%; padding:23px 23px 20px; overflow:hidden; border:1px solid var(--cover-line); border-radius:8px; color:var(--cover-ink); background:var(--cover-bg); box-shadow:0 12px 22px -17px rgba(50,43,30,.55),inset 0 0 0 5px var(--cover-bg),inset 0 0 0 6px var(--cover-line); text-align:left; display:flex; flex-direction:column; }
-.cover-sage { --cover-bg:#e8ddd0; --cover-ink:#4a3b2e; --cover-line:rgba(122,94,68,.26); --cover-number:#9b795b; }
-.cover-umber { --cover-bg:#745e4d; --cover-ink:#fff2de; --cover-line:rgba(255,242,222,.3); --cover-number:#e1c7a0; }
-.cover-ink { --cover-bg:#2b2926; --cover-ink:#f6efe6; --cover-line:rgba(246,239,230,.26); --cover-number:#c8a684; }
+.anniversary-cover { --cover-bg:var(--color-cover-champagne); --cover-ink:var(--color-cover-champagne-ink); --cover-line:var(--color-cover-champagne-line); --cover-number:var(--color-cover-champagne-number); position:relative; height:100%; width:100%; padding:23px 23px 20px; overflow:hidden; border:1px solid var(--cover-line); border-radius:8px; color:var(--cover-ink); background:var(--cover-bg); box-shadow:0 12px 22px -17px var(--color-cover-shadow),inset 0 0 0 5px var(--cover-bg),inset 0 0 0 6px var(--cover-line); text-align:left; display:flex; flex-direction:column; }
+.cover-sage { --cover-bg:var(--color-cover-sand); --cover-ink:var(--color-cover-sand-ink); --cover-line:var(--color-cover-sand-line); --cover-number:var(--color-cover-sand-number); }
+.cover-umber { --cover-bg:var(--color-cover-umber); --cover-ink:var(--color-cover-umber-ink); --cover-line:var(--color-cover-umber-line); --cover-number:var(--color-cover-umber-number); }
+.cover-ink { --cover-bg:var(--color-cover-ink); --cover-ink:var(--color-cover-ink-text); --cover-line:var(--color-cover-ink-line); --cover-number:var(--color-cover-ink-number); }
 .cover-topline { display:flex; justify-content:space-between; align-items:center; font-family:var(--font-display); font-size:15px; letter-spacing:3px; }
 .cover-edition { font-family:var(--font-body); font-size:9px; letter-spacing:2px; }
 .cover-anniversary { position:relative; display:flex; align-items:center; flex:1; min-height:129px; gap:13px; padding-bottom:19px; }
@@ -146,34 +146,34 @@ onUnmounted(() => {
 .cover-bonus text:last-child { font-family:Georgia,serif; font-size:20px; }
 .cover-bottom { display:flex; justify-content:space-between; gap:5px; font-size:9px; margin-top:12px; opacity:.85; }
 .coverflow-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:352px; margin:0 auto; padding:0 14px; }
-.cover-arrow { width:44px; height:44px; flex-shrink:0; border:1px solid #d7d1c4; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--brand); }
+.cover-arrow { width:44px; height:44px; flex-shrink:0; border:1px solid var(--color-line-strong); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--brand); }
 .cover-arrow[disabled] { opacity:.3; background:transparent; }
-.coverflow-caption { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; color:#746d61; font-size:10px; letter-spacing:1px; }
+.coverflow-caption { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; color:var(--color-text-tertiary); font-size:10px; letter-spacing:1px; }
 .offer-detail-shell { max-width:680px; margin:32px auto 0; padding:0 24px 32px; }
 .offer-detail { animation:offer-reveal .32s ease both; }
 .offer-detail-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding-top:25px; padding-bottom:24px; }
-.offer-kicker { display:block; font-size:8px; letter-spacing:1.5px; color:#797365; }
+.offer-kicker { display:block; font-size:8px; letter-spacing:1.5px; color:var(--color-text-tertiary); }
 .offer-title { display:block; font-family:Georgia,var(--font-display); font-size:28px; margin-top:10px; }
 .offer-title > text { font-size:18px; letter-spacing:1px; }
 .poster-preview { display:flex; align-items:center; gap:6px; min-height:44px; font-size:12px; color:var(--brand); flex-shrink:0; }
 .offer-benefit-group { border-top:1px solid var(--line); padding:22px 0; }
 .benefit-group-title { display:flex; align-items:center; gap:11px; font-size:16px; font-family:var(--font-display); margin-bottom:17px; }
-.benefit-number { font-family:Georgia,serif; color:#8b785b; font-size:12px; }
+.benefit-number { font-family:Georgia,serif; color:var(--color-accent-strong); font-size:12px; }
 .member-benefits { display:flex; flex-direction:column; gap:12px; font-size:13px; color:var(--muted); padding-left:26px; }
 .benefit-emphasis { color:var(--brand); font-weight:600; }
-.bonus-highlight { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px; background:#eae9df; margin-bottom:16px; }
+.bonus-highlight { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px; background:var(--color-bg-warm); margin-bottom:16px; }
 .bonus-highlight > view { display:flex; flex-direction:column; gap:6px; font-size:13px; }
 .bonus-highlight > view text:last-child { font-size:10px; color:var(--muted); }
 .bonus-amount { font-family:Georgia,serif; font-size:30px; color:var(--brand); white-space:nowrap; }
 .gift-line { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:8px 0; font-size:12px; line-height:1.9; color:var(--muted); }
 .gift-line > text:first-child { flex:1; }
 .gift-line > text:last-child { white-space:nowrap; color:var(--ink); font-family:Georgia,serif; font-size:14px; }
-.extra-label { margin-left:auto; font-family:var(--font-body); color:#766347; font-size:10px; }
+.extra-label { margin-left:auto; font-family:var(--font-body); color:var(--color-accent-strong); font-size:10px; }
 .extra-care { display:block; font-size:12px; color:var(--muted); line-height:1.9; margin-top:4px; }
 .offer-date-note { display:block; padding-top:16px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); line-height:1.9; }
 .offer-consult { display:flex; align-items:center; justify-content:space-between; min-height:52px; width:100%; margin-top:20px; padding:0 20px; background:var(--brand); color:var(--cream); font-size:13px; letter-spacing:1px; border-radius:2px; }
 @keyframes offer-reveal { from { opacity:.45; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
-@media (hover:hover) { .cover-arrow:not([disabled]):hover { background:#e4e6d9; } .poster-preview:hover { text-decoration:underline; text-underline-offset:5px; } .offer-consult:hover { background:var(--brand-dark); } }
+@media (hover:hover) { .cover-arrow:not([disabled]):hover { background:var(--color-bg-warm); } .poster-preview:hover { text-decoration:underline; text-underline-offset:5px; } .offer-consult:hover { background:var(--brand-dark); } }
 @media(max-width:359px) { .anniversary-title { font-size:25px; } .anniversary-cover { padding:22px 19px 20px; } .cover-number { font-size:100px; } .cover-year { font-size:16px; } .amount-number { font-size:37px; } .cover-bottom { font-size:8px; } .cover-bonus { font-size:9px; } .cover-bonus text:last-child { font-size:18px; } .offer-detail-shell { padding-left:20px; padding-right:20px; } }
 @media(min-width:760px) { .anniversary-section { padding-top:44px; } .anniversary-title { font-size:36px; } .anniversary-swiper { height:447px; } .anniversary-cover { padding:28px; } .cover-number { font-size:132px; } .coverflow-stage { margin-top:26px; } .cover-amount { padding-top:20px; padding-bottom:22px; } .amount-number { font-size:49px; } .cover-bottom { font-size:11px; } .cover-bonus { font-size:12px; } .offer-detail-shell { margin-top:40px; padding-bottom:48px; } }
 @media(prefers-reduced-motion:reduce) { .cover-frame { transition:none; } .offer-detail { animation:none; } }

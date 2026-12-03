@@ -5,6 +5,7 @@ import AppHeader from '../../components/AppHeader.vue';
 import AdminNav from '../../components/AdminNav.vue';
 import ImageUpload from '../../components/ImageUpload.vue';
 import { request, toast } from '../../api.js';
+import { SWITCH_COLOR } from '../../config.js';
 import { staffAccount } from '../../admin.js';
 import { productImage, productImagePath } from '../../store.js';
 
@@ -219,7 +220,7 @@ async function saveSettings() {
 
           <view class="field"><text class="field-label">资料来源（选填，展示在详情底部）</text><input class="input" v-model="editing.source" maxlength="300" /></view>
           <view class="field"><text class="field-label">排序（数字越小越靠前）</text><input class="input" type="number" v-model="editing.sortOrder" /></view>
-          <view class="cms-heading"><text>上架到小程序</text><switch :checked="Boolean(editing.active)" @change="editing.active = $event.detail.value ? 1 : 0" /></view>
+          <view class="cms-heading"><text>上架到小程序</text><switch :checked="Boolean(editing.active)" :color="SWITCH_COLOR" @change="editing.active = $event.detail.value ? 1 : 0" /></view>
         </scroll-view>
         <button class="primary-button" :disabled="busy" @click="save">{{ busy ? '正在保存' : '保存产品介绍' }}</button>
       </view>
@@ -256,12 +257,12 @@ async function saveSettings() {
 .cms-title { display: block; font-size: 18px; font-family: var(--font-display); line-height: 1.6; }
 .cms-note { display: block; font-size: 12px; color: var(--muted); line-height: 1.9; margin-top: 4px; }
 .cms-row button { min-height: 44px; font-size: 13px; color: var(--brand); }
-.cms-mask { position: fixed; inset: 0; z-index: 90; background: #0007; display: flex; justify-content: center; align-items: flex-end; }
+.cms-mask { position: fixed; inset: 0; z-index: 90; background: var(--color-mask); display: flex; justify-content: center; align-items: flex-end; }
 .cms-editor { width: 100%; max-width: 720px; height: 92vh; background: var(--paper); padding: 20px 24px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 .cms-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; min-height: 44px; }
 .cms-scroll { min-height: 0; flex: 1; }
 .cms-editor > .primary-button { margin-top: 16px; min-height: 48px; }
 .cms-block { border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
 .cms-block-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
-.cms-block-head button { min-height: 36px; font-size: 12px; color: #a25348; }
+.cms-block-head button { min-height: 36px; font-size: 12px; color: var(--color-danger); }
 </style>

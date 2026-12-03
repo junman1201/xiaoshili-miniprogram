@@ -7,6 +7,7 @@ import AppHeader from "../../components/AppHeader.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import AdminNav from "../../components/AdminNav.vue";
 import { request, toast } from "../../api.js";
+import { SWITCH_COLOR } from "../../config.js";
 import { staffAccount } from "../../admin.js";
 import {
   loadBootstrap,
@@ -247,8 +248,9 @@ async function toggle(item) {
             ><text>首页主推</text
             ><switch
               :checked="Boolean(editing.featured)"
+              :color="SWITCH_COLOR"
               @change="editing.featured = $event.detail.value ? 1 : 0" /></view>
-          <view class="switch-row"><text>发布到小程序</text><switch :checked="Boolean(editing.active)" @change="editing.active=$event.detail.value?1:0" /></view>
+          <view class="switch-row"><text>发布到小程序</text><switch :checked="Boolean(editing.active)" :color="SWITCH_COLOR" @change="editing.active=$event.detail.value?1:0" /></view>
         </scroll-view>
         <button
           class="primary-button full-button editor-save"

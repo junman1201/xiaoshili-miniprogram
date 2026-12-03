@@ -127,7 +127,7 @@ function withdraw() {
 }
 .legal-updated {
   font-size: 10px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .legal-title {
   font-family: "Songti SC", serif;

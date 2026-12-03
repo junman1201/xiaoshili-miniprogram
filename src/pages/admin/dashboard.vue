@@ -298,7 +298,7 @@ function logout() {
 }
 .metric-foot {
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .metric-card.dark {
   background: var(--color-primary);
@@ -330,7 +330,7 @@ function logout() {
 }
 .dashboard-card-heading text:last-child {
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
   font-weight: 400;
 }
 .funnel-row {
@@ -368,7 +368,7 @@ function logout() {
   align-items: center;
   gap: 5px;
   font-size: 9px;
-  color: var(--faint);
+  color: var(--muted);
 }
 .bar-area {
   height: 110px;
@@ -388,7 +388,7 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 11px;
 }
 .action-grid {
