@@ -45,7 +45,7 @@ try {
   await page.locator(".series-row").nth(1).click();
   await page.getByText("护理分类", { exact: true }).waitFor();
   await page.locator(".service-card").first().click();
-  await page.getByText("会员活动", { exact: true }).first().waitFor();
+  await page.getByText("门店活动", { exact: true }).first().waitFor();
   if (await page.getByText("立即预约", { exact: true }).count())
     throw new Error("详情页仍残留预约");
 
@@ -111,9 +111,9 @@ try {
   await page.screenshot({ path: path.join(output, "v12-multi-price.png"), fullPage: true })
 
   await page.goto("http://127.0.0.1:3000/#/pages/my/index", { waitUntil: "networkidle" });
-  await page.locator('.activities-invitation').waitFor();
+  await page.locator('.personal-quick-links').waitFor();
   if (/积分|服务记录|次到店|会员成长/.test(await page.locator('.my-page').innerText())) throw Error('个人中心仍显示旧会员统计');
-  await page.locator('.activities-invitation').click();
+  await page.locator('.personal-quick-links :is(button,uni-button)').filter({hasText:'活动主题'}).click();
   await page.locator('.activities-page').waitFor();
   // 活动页已改版为周年礼遇 coverflow（旧的三张活动主题卡已下线）
   await page.locator('.anniversary-cover').first().waitFor();

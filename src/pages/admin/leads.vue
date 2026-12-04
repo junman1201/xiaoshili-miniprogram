@@ -38,6 +38,11 @@ function filtered() {
     ? rows.value
     : rows.value.filter((item) => item.status === filter.value);
 }
+async function showContact(item) {
+  try { const contact = await request(`/admin/leads/${item.id}/contact`); item.phone = contact.phone; item.contactShown = true; }
+  catch (error) { toast(error.message); }
+}
+function call(item) { uni.makePhoneCall({ phoneNumber:item.phone, fail:()=>toast('无法拨号，请使用显示的电话联系') }); }
 async function follow(item, status) {
   try {
     await request(`/admin/leads/${item.id}/followups`, {
@@ -100,7 +105,7 @@ async function history(item) {
           <view class="lead-top"
             ><view
               ><text class="lead-name">{{ item.name }}</text
-              ><text>{{ item.phone }}</text></view
+              ><text>{{ item.phone }}</text><button v-if="!item.contactShown" class="contact-button" @click="showContact(item)">查看联系电话</button><button v-else class="contact-button" @click="call(item)">拨打电话</button></view
             ><text class="status" :class="item.status">{{
               labels[item.status]
             }}</text></view
@@ -153,6 +158,7 @@ async function history(item) {
   </view>
 </template>
 <style scoped>
+.contact-button { min-height:44px; font-size:12px; color:var(--brand); text-decoration:underline; }
 .lead-content {
   max-width: 850px;
 }

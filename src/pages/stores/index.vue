@@ -25,7 +25,7 @@ function detail(id) {
     <LoadState v-if="appState.loadError || !appState.loaded" />
     <view v-else class="content">
       <text class="store-intro"
-        >选择常去门店，了解护理项目、会员活动与联系信息。</text
+        >选择常去门店，了解护理项目、门店活动与联系信息。</text
       >
       <view class="store-list">
         <view

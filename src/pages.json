@@ -112,23 +112,9 @@
           }
         },
         {
-          "path": "members",
-          "style": {
-            "navigationBarTitleText": "会员运营",
-            "navigationStyle": "custom"
-          }
-        },
-        {
           "path": "leads",
           "style": {
             "navigationBarTitleText": "线索跟进",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "customers",
-          "style": {
-            "navigationBarTitleText": "客户档案",
             "navigationStyle": "custom"
           }
         },
@@ -161,9 +147,9 @@
           }
         },
         {
-          "path": "privacy",
+          "path": "users",
           "style": {
-            "navigationBarTitleText": "隐私申请",
+            "navigationBarTitleText": "用户信息",
             "navigationStyle": "custom"
           }
         }

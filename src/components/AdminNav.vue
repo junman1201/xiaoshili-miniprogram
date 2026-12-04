@@ -5,41 +5,13 @@ const props = defineProps({
   role: { type: String, default: "admin" },
 });
 const items = [
-  {id:"activities",label:"活动内容",icon:"Gift",url:"/pages/admin/activities",admin:true},
-  {id:"products",label:"产品介绍",icon:"Sparkles",url:"/pages/admin/products",admin:true},
-  {id:"privacy",label:"隐私申请",icon:"ShieldCheck",url:"/pages/admin/privacy",admin:true},
-  {
-    id: "dashboard",
-    label: "看板",
-    icon: "LayoutDashboard",
-    url: "/pages/admin/dashboard",
-  },
-  {
-    id: "members",
-    label: "会员",
-    icon: "UserRound",
-    url: "/pages/admin/members",
-  },
-  {
-    id: "customers",
-    label: "客户",
-    icon: "UsersRound",
-    url: "/pages/admin/customers",
-  },
-  {
-    id: "leads",
-    label: "线索",
-    icon: "MessageCircle",
-    url: "/pages/admin/leads",
-  },
-  {
-    id: "projects",
-    label: "项目",
-    icon: "FileText",
-    url: "/pages/admin/projects",
-    admin: true,
-  },
-  { id: "stores", label: "门店", icon: "Store", url: "/pages/admin/stores" },
+  { id:'dashboard', label:'概览', icon:'LayoutDashboard', url:'/pages/admin/dashboard' },
+  { id:'users', label:'用户信息', icon:'UsersRound', url:'/pages/admin/users' },
+  { id:'leads', label:'咨询线索', icon:'MessageCircle', url:'/pages/admin/leads' },
+  { id:'projects', label:'护理项目', icon:'FileText', url:'/pages/admin/projects', admin:true },
+  { id:'products', label:'产品介绍', icon:'Sparkles', url:'/pages/admin/products', admin:true },
+  { id:'activities', label:'活动内容', icon:'Gift', url:'/pages/admin/activities', admin:true },
+  { id:'stores', label:'门店与账号', icon:'Store', url:'/pages/admin/stores' },
 ];
 function go(item) {
   if (item.id === props.active) return;

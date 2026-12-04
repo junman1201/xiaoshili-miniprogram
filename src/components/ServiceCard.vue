@@ -24,7 +24,7 @@ function open() {
       <text class="service-subtitle">{{ service.subtitle }}</text>
       <view class="service-footer">
         <text class="price"
-          >{{ servicePrice(service) }}<text class="price-unit"> 会员价 / 次</text></text
+          >{{ servicePrice(service) }}<text class="price-unit"> 参考价 / 次</text></text
         >
         <view class="round-arrow"
           ><AppIcon name="ArrowRight" :size="17"

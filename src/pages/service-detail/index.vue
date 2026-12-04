@@ -68,7 +68,7 @@ function member() {
         >
         <view class="detail-price"
           ><text>{{ servicePrice(service) }}</text
-          ><text>疗程单会员价 / 次</text></view
+          ><text>疗程单参考价 / 次</text></view
         >
       </view>
 
@@ -138,7 +138,7 @@ function member() {
         hover-class="button-hover"
         @click="member"
       >
-        会员活动<AppIcon name="Gift" :size="17" />
+        门店活动<AppIcon name="Gift" :size="17" />
       </button>
     </view>
     </template>

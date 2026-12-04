@@ -66,8 +66,6 @@ export const statusMap = {
   missed: "未到店",
   contacted: "已联系",
   invalid: "无效",
-  redeemed: "已核销",
-  reversed: "已撤销",
   queued: "排队中",
   processing: "生成中",
   succeeded: "已完成",

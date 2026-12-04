@@ -87,13 +87,13 @@ onUnmounted(() => {
         <view class="offer-detail-heading"><view><text class="offer-kicker">YOUR ANNIVERSARY PRIVILEGES</text><text class="offer-title">¥{{ money(selected.amount) }} <text>档礼遇</text></text></view><button class="poster-preview" role="button" tabindex="0" @click="preview" @keydown.enter.prevent="preview" @keydown.space.prevent="preview"><AppIcon name="Image" :size="16" /><text>原海报</text></button></view>
 
         <view class="offer-benefit-group">
-          <view class="benefit-group-title"><text class="benefit-number">01</text><text>会员权益</text></view>
+          <view class="benefit-group-title"><text class="benefit-number">01</text><text>活动礼遇</text></view>
           <view class="member-benefits"><text v-for="benefit in settings.memberBenefits" :key="benefit">{{ benefit }}</text><text>新项目体验 <text class="benefit-emphasis">{{ selected.experiences }} 次</text></text></view>
         </view>
 
         <view class="offer-benefit-group">
           <view class="benefit-group-title"><text class="benefit-number">02</text><text>首次入会赠送</text></view>
-          <view class="bonus-highlight"><view><text>赠送金额</text><text>享受会员单次原价</text></view><text class="bonus-amount">¥{{ money(selected.bonus) }}</text></view>
+          <view class="bonus-highlight"><view><text>赠送金额</text><text>具体适用价格请咨询门店</text></view><text class="bonus-amount">¥{{ money(selected.bonus) }}</text></view>
           <view v-for="gift in selected.gifts" :key="gift.name" class="gift-line"><text>{{ gift.name }}</text><text>¥{{ money(gift.value) }}</text></view>
         </view>
 

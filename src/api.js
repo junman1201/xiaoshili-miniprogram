@@ -65,7 +65,8 @@ async function loginUser() {
   const existing=uni.getStorageSync('userToken');
   if (existing && checkedToken===existing && Date.now()-checkedAt<60000) return existing;
   if (existing) {
-    const me=await request('/auth/me');
+    let me;
+    try {me=await request('/auth/me');} catch(error) {if(error.status!==401)throw error;}
     if(me?.type==='user') {checkedToken=existing;checkedAt=Date.now();uni.setStorageSync('user',me.user);return existing;}
     uni.removeStorageSync('userToken');uni.removeStorageSync('user');
   }
@@ -88,7 +89,7 @@ async function loginUser() {
   checkedToken=result.token;checkedAt=Date.now();
   return result.token;
 }
-export const PRIVACY_VERSION='2026-12-02';
+export const PRIVACY_VERSION='2026-12-04';
 export async function recordConsent() {
   await ensureUser();
   await request('/privacy/consent',{method:'POST',data:{version:PRIVACY_VERSION}});

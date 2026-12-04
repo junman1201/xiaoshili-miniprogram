@@ -39,7 +39,7 @@ function fill(type) {
       <image src="/static/images/store-hallway.jpg" mode="aspectFill" />
       <view class="login-visual-copy"
         ><text>让门店经营，清晰发生</text
-        ><text>会员 · 积分 · 权益 · 客户 · 数据</text></view
+        ><text>项目 · 产品 · 活动 · 门店 · 咨询</text></view
       >
     </view>
     <view class="content login-content">

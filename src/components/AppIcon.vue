@@ -135,7 +135,8 @@ const fallback = {
     <component :is="component" :size="Number(size)" :stroke-width="1.7" />
     <!-- #endif -->
     <!-- #ifndef H5 -->
-    <text
+    <image v-if="['CalendarDays','Store','MessageCircle'].includes(name)" :src="'/static/icons/'+name+'.png'" :style="{width:size+'px',height:size+'px'}" mode="aspectFit" />
+    <text v-else
       class="app-icon-fallback"
       :style="{ fontSize: `${Math.min(Number(size), 16)}px` }"
       >{{ fallback[name] || "·" }}</text

@@ -379,6 +379,11 @@ async function toggleAccount(item) {
   background: var(--color-surface);
 }
 .org-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1.4;
   height: 45px;
   font-size: 12px;
   color: var(--muted);

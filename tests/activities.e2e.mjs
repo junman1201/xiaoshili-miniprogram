@@ -34,8 +34,8 @@ try {
   await page.goto(base+'/#/pages/consult/index?activity=anniversary-20000',{waitUntil:'networkidle'});
   await page.locator('.form-card input').nth(0).fill('活动测试');await page.locator('.form-card input').nth(1).fill('13900000001');await button('提交咨询').click();await page.locator('.result-title').waitFor();
   assert.equal(payload.source,'activity:anniversary-20000');assert.equal(payload.serviceId,0);assert(payload.storeId);assert(payload.notes.includes('20,000'));
-  await page.goto(base+'/#/pages/my/index',{waitUntil:'networkidle'});await page.locator('.activities-invitation').waitFor();assert(!/积分|服务记录|到店次数|会员成长/.test(await page.locator('.my-page').innerText()));
-  await page.screenshot({path:'test-results/activities-my.png',fullPage:true});await page.locator('.activities-invitation').click();await page.waitForURL('**/pages/member/index');
+  await page.goto(base+'/#/pages/my/index',{waitUntil:'networkidle'});await page.locator('.personal-quick-links').waitFor();assert(!/积分|服务记录|到店次数|会员成长/.test(await page.locator('.my-page').innerText()));
+  await page.screenshot({path:'test-results/activities-my.png',fullPage:true});await page.locator('.personal-quick-links :is(button,uni-button)').filter({hasText:'活动主题'}).click();await page.waitForURL('**/pages/member/index');
   await page.locator('.store-choice').click();await page.waitForURL('**/pages/stores/index');
   assert.deepEqual(errors,[]);console.log('PASS restored homepage, product cards, one anniversary activity without price shortcuts or daily themes, privacy gate, activity submission payload (mock response), profile, store navigation and responsive layout');
 } finally {await browser.close();}

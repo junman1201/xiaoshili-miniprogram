@@ -10,8 +10,6 @@ import {
   publicStore,
   publicService,
   publicUser,
-  publicCustomer,
-  upsertCustomer,
   parseJson,
 } from "./db.js";
 import {
@@ -30,18 +28,10 @@ import {
   decrypt,
   hashPhone,
   maskPhone,
-  randomId,
   hashToken,
   hashPassword,
 } from "./security.js";
 import { listRemoteModels, AiError } from "./ai.js";
-import {
-  joinMember,
-  getMemberProfile,
-  addPoints,
-  awardVisitPoints,
-  levelForSpend,
-} from "./membership.js";
 import { serviceCategories } from "./catalog.js";
 
 import { installContent, contentData, getActivity, publicProducts, publicProductSettings, PRIVACY_VERSION } from './content.js';
@@ -102,6 +92,7 @@ const validDianpingUrl = (value) => {
 };
 
 function bindUserContact(userId, name, phone) {
+  if(!String(name||" ").trim() || String(name).trim().length>50) throw new Error("请填写不超过 50 字的称呼");
   if (!validPhone(phone)) throw new Error("请输入正确的 11 位手机号");
   const existing = db
     .prepare("SELECT id FROM users WHERE phone_hash=? AND id<>?")
@@ -137,22 +128,6 @@ const consentRequired=(req,res,next)=>{
   if(production&&!db.prepare('SELECT user_id FROM privacy_consents WHERE user_id=? AND version=?').get(req.session.user.id,PRIVACY_VERSION)) return res.status(403).json({error:{code:'CONSENT_REQUIRED',message:'请阅读并同意隐私政策'}});
   next();
 };
-app.get('/api/data-requests',requireUser,(req,res)=>res.json({data:db.prepare('SELECT id,kind,status,resolution,created_at FROM data_requests WHERE user_id=? ORDER BY id DESC LIMIT 30').all(req.session.user.id)}));
-app.post('/api/data-requests',requireUser,(req,res)=>{
-  if(!['access','correction','deletion'].includes(req.body.kind)) return badRequest(res,'申请类型无效');
-  const pending=db.prepare("SELECT id FROM data_requests WHERE user_id=? AND kind=? AND status='pending'").get(req.session.user.id,req.body.kind);
-  if(pending) return res.json({data:{id:pending.id}});
-  const result=db.prepare('INSERT INTO data_requests(user_id,kind,notes) VALUES (?,?,?)').run(req.session.user.id,req.body.kind,String(req.body.notes||'').slice(0,500));
-  res.status(201).json({data:{id:Number(result.lastInsertRowid)}});
-});
-app.get('/api/admin/data-requests',requireStaff,requireAdmin,(_req,res)=>res.json({data:db.prepare('SELECT id,user_id,kind,notes,status,resolution,created_at FROM data_requests ORDER BY id DESC').all()}));
-app.patch('/api/admin/data-requests/:id',requireStaff,requireAdmin,(req,res)=>{
-  if(!['processing','completed','rejected'].includes(req.body.status)||!String(req.body.resolution||'').trim()) return badRequest(res,'请选择状态并填写处理说明');
-  const result=db.prepare('UPDATE data_requests SET status=?,resolution=? WHERE id=?').run(req.body.status,String(req.body.resolution).slice(0,1000),req.params.id);
-  if(!result.changes) return res.status(404).json({error:{message:'申请不存在'}});
-  res.json({data:{success:true}});
-});
-
 app.get("/api/health", (_req, res) =>
   res.json({
     data: { status: "ok", time: new Date().toISOString(), version: "1.1.0" },
@@ -251,6 +226,19 @@ app.post(
     }
   }),
 );
+
+app.patch('/api/auth/profile', requireUser, consentRequired, (req,res) => {
+  const name=String(req.body.name || '').trim();
+  if(!name || name.length>50) return badRequest(res,'请填写不超过 50 字的称呼');
+  const birthday=String(req.body.birthday || '');
+  if(birthday) {
+    const parsed=new Date(birthday+'T00:00:00Z');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(birthday)||!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==birthday||birthday>new Date().toISOString().slice(0,10)||birthday<'1900-01-01') return badRequest(res,'请选择有效生日');
+    if(req.session.user.birthday && req.session.user.birthday!==birthday) return badRequest(res,'生日修改请联系门店核验');
+  }
+  db.prepare("UPDATE users SET name=?,birthday=COALESCE(NULLIF(?,''),birthday) WHERE id=?").run(name,birthday,req.session.user.id);
+  res.json({data:{user:publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(req.session.user.id))}});
+});
 
 app.post("/api/auth/staff", (req, res) => {
   const result = loginStaff(req.body.username, req.body.password);
@@ -353,9 +341,6 @@ app.post("/api/events", (req, res) => {
     "service_view",
     "consult_start",
     "consult_submit",
-    "member_view",
-    "member_join",
-    "benefit_claim",
   ];
   if (!allowed.includes(req.body.eventName))
     return badRequest(res, "未知埋点事件");
@@ -372,120 +357,26 @@ app.post("/api/events", (req, res) => {
   res.status(201).json({ data: { success: true } });
 });
 
-app.get("/api/member", requireUser, (req, res) => {
-  const profile = getMemberProfile(req.session.user.id);
-  res.json({ data: { ...profile, user: publicUser(profile.user) } });
+// 旧客户端只收到下线提示；保留历史表，不运行会员、积分、核销和资料申请业务。
+app.all([
+  /^\/api\/member(?:\/.*)?$/,
+  /^\/api\/admin\/(?:members|customers|benefits|coupons)(?:\/.*)?$/,
+  /^\/api\/(?:admin\/)?data-requests(?:\/.*)?$/,
+], (_req, res) => res.status(410).json({error:{code:'FEATURE_RETIRED',message:'该功能已下线。如需处理历史资料，请联系门店。'}}));
+
+app.get('/api/admin/users', requireStaff, (req,res) => {
+  const storeId=req.account.store_id;
+  const scope=req.account.role==='admin' ? '1=1' : `EXISTS (SELECT 1 FROM leads l WHERE l.user_id=u.id AND l.store_id=?) OR (u.phone_verified=1 AND EXISTS (SELECT 1 FROM customers c WHERE c.phone_hash=u.phone_hash AND c.store_id=?))`;
+  let users=db.prepare(`SELECT u.* FROM users u WHERE ${scope} ORDER BY u.id DESC`).all(...(req.account.role==='admin'?[]:[storeId,storeId]));
+  const search=String(req.query.search||'').trim().slice(0,50);
+  if(search) users=users.filter(u=>u.name.includes(search)||decrypt(u.phone_enc).includes(search));
+  res.json({data:users.map(u=>({...publicUser(u),createdAt:u.created_at}))});
 });
 
-app.post("/api/member/join", requireUser, (req, res) => {
-  try {
-    const user = joinMember(req.session.user.id);
-    res.status(201).json({ data: { user: publicUser(user) } });
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-});
-
-app.patch("/api/member/profile", requireUser, consentRequired, (req, res) => {
-  const user = db
-    .prepare("SELECT * FROM users WHERE id=?")
-    .get(req.session.user.id);
-  if (user.birthday && req.body.birthday && user.birthday !== req.body.birthday)
-    return badRequest(res, "为保障生日权益，生日修改请联系门店核验");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(req.body.birthday || ""))
-    return badRequest(res, "请选择有效生日");
-  const parsed=new Date(req.body.birthday+'T00:00:00Z');
-  if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==req.body.birthday||req.body.birthday>new Date().toISOString().slice(0,10)||req.body.birthday<'1900-01-01') return badRequest(res,'请选择真实有效的生日');
-  db.prepare("UPDATE users SET birthday=? WHERE id=?").run(
-    req.body.birthday,
-    user.id,
-  );
-  res.json({
-    data: {
-      user: publicUser(
-        db.prepare("SELECT * FROM users WHERE id=?").get(user.id),
-      ),
-    },
-  });
-});
-
-// 权益领取随核销一并下线：不再写入 benefit_claims，也不返回新的权益码。
-// 历史领取记录仍可通过后台 /api/admin/benefits 查询。
-app.post("/api/member/benefits/:code/claim", requireUser, (_req, res) =>
-  res.status(410).json({
-    error: {
-      code: "FEATURE_RETIRED",
-      message: "权益领取与核销功能已下线，会员权益改为介绍展示，历史领取记录仍可查询",
-    },
-  }),
-);
-
-app.get("/api/admin/dashboard", requireStaff, (req, res) => {
-  const storeId = staffStoreId(req);
-  const condition = storeId ? "WHERE store_id=?" : "";
-  const params = storeId ? [storeId] : [];
-  const leads = db
-    .prepare(
-      `SELECT COUNT(*) total,SUM(status='pending') pending,SUM(status='arrived') arrived FROM leads ${condition}`,
-    )
-    .get(...params);
-  const customerCondition = storeId ? "WHERE c.store_id=?" : "";
-  const customers = db
-    .prepare(
-      `SELECT COUNT(*) total,SUM(c.visits>=2) repeat,SUM(c.visits) visits,COALESCE(SUM(c.total_spend),0) spend FROM customers c ${customerCondition}`,
-    )
-    .get(...params);
-  const members = storeId
-    ? db
-        .prepare(
-          "SELECT COUNT(DISTINCT u.id) total FROM users u JOIN customers c ON c.phone_hash=u.phone_hash WHERE c.store_id=? AND u.member_since IS NOT NULL",
-        )
-        .get(storeId)
-    : db
-        .prepare(
-          "SELECT COUNT(*) total FROM users WHERE member_since IS NOT NULL",
-        )
-        .get();
-  const visitCondition = storeId ? "WHERE store_id=? AND" : "WHERE";
-  const todayVisits = db
-    .prepare(
-      `SELECT COUNT(*) total,COALESCE(SUM(amount),0) amount FROM visits ${visitCondition} visit_date=? AND reversed=0`,
-    )
-    .get(...params, today());
-  const trend = db
-    .prepare(
-      `SELECT visit_date date,COUNT(*) total,COALESCE(SUM(amount),0) amount FROM visits ${visitCondition} reversed=0 GROUP BY visit_date ORDER BY visit_date DESC LIMIT 7`,
-    )
-    .all(...params)
-    .reverse();
-  const storeComparison = db
-    .prepare(
-      `SELECT s.id,s.name,COUNT(DISTINCT c.id) customers,COALESCE(SUM(c.total_spend),0) spend,COALESCE(SUM(c.visits),0) visits FROM stores s LEFT JOIN customers c ON c.store_id=s.id GROUP BY s.id ORDER BY s.id`,
-    )
-    .all();
-  const levelDistribution = db
-    .prepare(
-      `SELECT c.phone_hash,COALESCE(SUM(CASE WHEN v.reversed=0 THEN v.amount ELSE 0 END),0) spend FROM customers c LEFT JOIN visits v ON v.customer_id=c.id ${storeId ? "WHERE c.store_id=?" : ""} GROUP BY c.phone_hash`,
-    )
-    .all(...params)
-    .reduce((result, item) => {
-      const name = levelForSpend(item.spend).name;
-      result[name] = (result[name] || 0) + 1;
-      return result;
-    }, {});
-  res.json({
-    data: {
-      leads,
-      customers,
-      members,
-      todayVisits,
-      trend,
-      levelDistribution,
-      storeComparison: storeId
-        ? storeComparison.filter((item) => item.id === storeId)
-        : storeComparison,
-    },
-  });
+app.get('/api/admin/dashboard', requireStaff, (req, res) => {
+  const scope = scopeCondition(req);
+  const leads = db.prepare(`SELECT COUNT(*) total,COALESCE(SUM(status='pending'),0) pending,COALESCE(SUM(status='contacted'),0) contacted,COALESCE(SUM(status='arrived'),0) arrived FROM leads WHERE ${scope.sql}`).get(...scope.params);
+  res.json({data:{leads}});
 });
 
 app.get("/api/admin/leads", requireStaff, (req, res) => {
@@ -504,6 +395,13 @@ app.get("/api/admin/leads", requireStaff, (req, res) => {
       phone_hash: undefined,
     })),
   });
+});
+
+app.get('/api/admin/leads/:id/contact', requireStaff, (req, res) => {
+  const scope = scopeCondition(req);
+  const lead = db.prepare(`SELECT phone_enc FROM leads WHERE id=? AND ${scope.sql}`).get(req.params.id, ...scope.params);
+  if (!lead) return res.status(404).json({error:{code:'NOT_FOUND',message:'咨询不存在'}});
+  res.json({data:{phone:decrypt(lead.phone_enc)}});
 });
 
 app.get("/api/admin/leads/:id/followups", requireStaff, (req, res) => {
@@ -543,197 +441,10 @@ app.post("/api/admin/leads/:id/followups", requireStaff, (req, res) => {
     db.prepare(
       "INSERT INTO lead_followups(lead_id,account_id,status,notes) VALUES (?,?,?,?)",
     ).run(lead.id, req.account.id, status, String(notes).slice(0, 500));
-    if (status === "arrived")
-      upsertCustomer({
-        storeId: lead.store_id,
-        name: lead.name,
-        phone: decrypt(lead.phone_enc),
-        serviceId: lead.service_id,
-        visitDate: today(),
-        source: lead.source,
-        sourceType: "lead",
-        sourceId: String(lead.id),
-      });
   });
   transaction();
   res.json({ data: { success: true } });
 });
-
-app.get("/api/admin/customers", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "c");
-  const search = String(req.query.search || "").replace(/\D/g, "");
-  let rows = db
-    .prepare(
-      `SELECT c.*,s.name store_name FROM customers c JOIN stores s ON s.id=c.store_id WHERE ${scope.sql} ORDER BY c.last_visit DESC`,
-    )
-    .all(...scope.params);
-  if (search)
-    rows = rows.filter((row) => decrypt(row.phone_enc).includes(search));
-  res.json({ data: rows.map((row) => publicCustomer(row)) });
-});
-
-app.get("/api/admin/customers/:id", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "c");
-  const customer = db
-    .prepare(
-      `SELECT c.*,s.name store_name FROM customers c JOIN stores s ON s.id=c.store_id WHERE c.id=? AND ${scope.sql}`,
-    )
-    .get(req.params.id, ...scope.params);
-  if (!customer)
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "客户不存在" } });
-  const visits = db
-    .prepare(
-      `SELECT v.*,s.name service_name FROM visits v LEFT JOIN services s ON s.id=v.service_id WHERE customer_id=? ORDER BY v.id DESC`,
-    )
-    .all(customer.id);
-  res.json({ data: { customer: publicCustomer(customer, true), visits } });
-});
-
-app.post("/api/admin/customers/:id/visits", requireStaff, (req, res) => {
-  const scope = scopeCondition(req);
-  const customer = db
-    .prepare(`SELECT * FROM customers WHERE id=? AND ${scope.sql}`)
-    .get(req.params.id, ...scope.params);
-  if (!customer)
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "客户不存在" } });
-  const amount = Number(req.body.amount);
-  if (
-    !Number.isFinite(amount) ||
-    amount < 0 ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(req.body.visitDate || "")
-  )
-    return badRequest(res, "请输入有效金额和日期");
-  const sourceId = randomId("VISIT");
-  upsertCustomer({
-    storeId: customer.store_id,
-    name: req.body.name || customer.name,
-    phone: decrypt(customer.phone_enc),
-    serviceId: req.body.serviceId || null,
-    amount,
-    visitDate: req.body.visitDate,
-    source: customer.source,
-    sourceType: "manual",
-    sourceId,
-  });
-  awardVisitPoints(customer.phone_hash, amount, "manual", sourceId);
-  res.status(201).json({ data: { success: true } });
-});
-
-// 团购核销功能已下线（2026-12）。以下路径保留明确的下线响应，旧客户端不会静默失败，
-// 也不会再写入核销、消费或积分记录；历史数据仍保留在 redemptions 等表中，仅作数据留存。
-function retiredRoute(message) {
-  return (_req, res) =>
-    res.status(410).json({ error: { code: "FEATURE_RETIRED", message } });
-}
-
-for (const pathname of [
-  "/api/admin/coupons",
-  "/api/admin/coupons/export",
-  "/api/admin/coupons/verify",
-  "/api/admin/coupons/redeem",
-  "/api/admin/coupons/:id/reverse",
-])
-  app.all(
-    pathname,
-    retiredRoute(
-      "团购核销功能已下线，核销流水查询与导出同步关闭，无法再产生新的核销或撤销记录",
-    ),
-  );
-
-app.get("/api/admin/members", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "c");
-  let rows = db
-    .prepare(
-      `SELECT u.phone_hash,u.name,u.phone_enc,COALESCE(SUM(c.visits),0) visits,
-    COALESCE(SUM(c.total_spend),0) spend,u.id user_id,u.member_no,u.member_since,u.points
-    FROM users u LEFT JOIN customers c ON c.phone_hash=u.phone_hash
-    WHERE ${scope.sql} AND u.member_since IS NOT NULL GROUP BY u.id ORDER BY u.member_since DESC`,
-    )
-    .all(...scope.params);
-  const search = String(req.query.search || "").replace(/\D/g, "");
-  if (search)
-    rows = rows.filter((row) => decrypt(row.phone_enc).includes(search));
-  res.json({
-    data: rows.map((row) => ({
-      ...row,
-      phone: maskPhone(decrypt(row.phone_enc)),
-      phone_enc: undefined,
-      phone_hash: undefined,
-      level: getMemberProfile(row.user_id).level,
-    })),
-  });
-});
-
-app.post("/api/admin/members/:userId/points", requireStaff, (req, res) => {
-  const user = db
-    .prepare("SELECT * FROM users WHERE id=? AND member_since IS NOT NULL")
-    .get(req.params.userId);
-  if (!user)
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "会员不存在" } });
-  if (
-    req.account.role !== "admin" &&
-    !db
-      .prepare("SELECT id FROM customers WHERE phone_hash=? AND store_id=?")
-      .get(user.phone_hash, req.account.store_id)
-  )
-    return res
-      .status(403)
-      .json({ error: { code: "FORBIDDEN", message: "不能管理其他门店会员" } });
-  const points = Number(req.body.points);
-  if (
-    !Number.isInteger(points) ||
-    points === 0 ||
-    Math.abs(points) > 10000 ||
-    !String(req.body.note || "").trim()
-  )
-    return badRequest(res, "请输入非零整数积分（单次不超过 10000）和调整原因");
-  try {
-    const result = addPoints(user.id, points, {
-      type: "adjustment",
-      note: String(req.body.note).trim(),
-      sourceType: "admin_adjustment",
-      sourceId: randomId("POINT"),
-      accountId: req.account.id,
-    });
-    res.status(201).json({ data: result });
-  } catch (error) {
-    badRequest(res, error.message);
-  }
-});
-
-app.get("/api/admin/benefits", requireStaff, (req, res) => {
-  const scope = scopeCondition(req, "b");
-  const rows = db
-    .prepare(
-      `SELECT b.*,u.name,u.phone_enc,s.name store_name,a.name operator_name FROM benefit_claims b
-    JOIN users u ON u.id=b.user_id JOIN stores s ON s.id=b.store_id LEFT JOIN accounts a ON a.id=b.operator_id
-    WHERE ${scope.sql} ORDER BY b.id DESC`,
-    )
-    .all(...scope.params);
-  res.json({
-    data: rows.map((row) => ({
-      ...row,
-      phone: maskPhone(decrypt(row.phone_enc)),
-      phone_enc: undefined,
-    })),
-  });
-});
-
-// 权益到店核销随团购核销一并下线：保留领取记录查询，但不再允许把凭证标记为已使用。
-app.post("/api/admin/benefits/:id/use", requireStaff, (_req, res) =>
-  res.status(410).json({
-    error: {
-      code: "FEATURE_RETIRED",
-      message: "权益核销功能已下线，会员权益改为介绍展示，历史领取记录仍可查询",
-    },
-  }),
-);
 
 app.get("/api/admin/services", requireStaff, (_req, res) => {
   res.json({

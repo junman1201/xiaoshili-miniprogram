@@ -76,7 +76,7 @@ async function save() {
     .map((value) => Number(value.trim()))
     .filter((value) => Number.isFinite(value) && value >= 0);
   if (!durations.length || !prices.length || ![1, durations.length].includes(prices.length)) {
-    toast("请检查时长与会员价档位，多档价格需与时长顺序对应");
+    toast("请检查时长与参考价档位，多档价格需与时长顺序对应");
     return;
   }
   saving.value = true;
@@ -200,7 +200,7 @@ async function toggle(item) {
                 class="input" /></view></view
           ><view class="editor-grid"
             ><view class="field"
-              ><text class="field-label">会员价档位（元）</text
+              ><text class="field-label">参考价档位（元）</text
               ><input
                 v-model="editing.priceInput"
                 class="input" /></view

@@ -37,7 +37,7 @@ async function toggle(item){try{await request('/admin/content/'+item.id,{method:
  <view class="field"><text class="field-label">副标题</text><input class="input" v-model="editing.subtitle" /></view>
  <template v-if="editing.kind==='settings'">
   <view class="field"><text class="field-label">周年数字</text><input class="input" v-model="editing.yearLabel" maxlength="4" /></view>
-  <view class="field"><text class="field-label">会员权益（每行一条）</text><textarea class="textarea" v-model="editing.benefitsInput" maxlength="2000" /></view>
+  <view class="field"><text class="field-label">活动礼遇（每行一条）</text><textarea class="textarea" v-model="editing.benefitsInput" maxlength="2000" /></view>
   <view class="field"><text class="field-label">额外赠送标题</text><input class="input" v-model="editing.extraTitle" /></view>
   <view class="field"><text class="field-label">活动说明</text><textarea class="textarea" v-model="editing.dateNote" maxlength="5000" /></view>
  </template>

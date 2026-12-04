@@ -78,7 +78,7 @@ export const PRODUCT_SETTINGS_DEFAULTS = {
 db.transaction(() => {
   db.prepare('INSERT OR IGNORE INTO product_settings(id,payload) VALUES (1,?)').run(JSON.stringify(PRODUCT_SETTINGS_DEFAULTS));
 })();
-export const PRIVACY_VERSION = '2026-12-02';
+export const PRIVACY_VERSION = '2026-12-04';
 export function publicProduct(row) {
   const payload = JSON.parse(row.payload || '{}');
   return {

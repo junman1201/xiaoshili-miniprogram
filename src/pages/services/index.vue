@@ -77,7 +77,7 @@ onShow(() => {
       </scroll-view>
       <view class="result-meta"
         ><text>{{ filtered.length }} 项护理</text
-        ><text>疗程单会员价</text></view
+        ><text>疗程单参考价</text></view
       >
       <view v-if="filtered.length" class="mobile-grid service-grid"
         ><ServiceCard v-for="item in filtered" :key="item.id" :service="item"

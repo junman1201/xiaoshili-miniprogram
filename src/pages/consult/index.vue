@@ -16,6 +16,7 @@ const availableStores=computed(()=>activity.value?.storeIds?.length?appState.sto
 const serviceOptions=computed(()=>[{id:0,name:'暂不确定，想先咨询'},...appState.services]);
 const store=computed(()=>availableStores.value.find(s=>s.id===storeId.value)||{});
 const name=ref(''), phone=ref(''), contactTime=ref('随时可以联系'), notes=ref('');
+const rememberContact=ref(Boolean(uni.getStorageSync('rememberContact')));
 const submitting=ref(false), submitted=ref(false), receipt=ref(null);
 const accepted=ref(Boolean(uni.getStorageSync('privacyAgreed')&&uni.getStorageSync('privacyVersion')===PRIVACY_VERSION));
 onShow(()=>{if(!uni.getStorageSync("privacyAgreed"))accepted.value=false;});
@@ -29,7 +30,7 @@ onLoad(async options=>{
  storeId.value=Number(options.storeId||appState.currentStoreId);
  if(!availableStores.value.some(s=>s.id===storeId.value))storeId.value=availableStores.value[0]?.id||0;
  if(activity.value) notes.value=`想了解「${activity.value.title}」的具体内容、参与条件及适用时间。`;
- const contact=uni.getStorageSync('contact');if(contact){name.value=contact.name;phone.value=contact.phone;}
+ const contact=rememberContact.value ? uni.getStorageSync('contact') : null;if(contact){name.value=contact.name;phone.value=contact.phone;}
 });
 async function submit(){
  if(submitting.value||submitted.value)return;
@@ -41,7 +42,9 @@ async function submit(){
   await recordConsent();
   const result=await request('/leads',{method:'POST',data:{name:name.value,phone:phone.value,storeId:storeId.value,serviceId:serviceId.value,activityId:activityId.value||undefined,contactTime:contactTime.value,notes:notes.value,requestKey,source:activity.value?'activity:'+activity.value.id:'direct'}});
   receipt.value=result;
-  uni.setStorageSync('contact',{name:name.value,phone:phone.value});
+  uni.setStorageSync('rememberContact',rememberContact.value);
+  if(rememberContact.value)uni.setStorageSync('contact',{name:name.value,phone:phone.value});
+  else uni.removeStorageSync('contact');
   submitted.value=true;
  }catch(e){if(e.status===409)requestKey=newKey();toast(e.message);}finally{submitting.value=false;}
 }
@@ -118,6 +121,7 @@ function call(){if(store.value.phone)uni.makePhoneCall({phoneNumber:store.value.
             placeholder="可简单描述需求或顾虑（选填）"
           />
         </view>
+        <checkbox-group @change="rememberContact = $event.detail.value.includes('remember')"><label class="remember-contact"><checkbox value="remember" :checked="rememberContact" color="#292524" /><text>记住本机联系信息（选填）</text></label></checkbox-group>
         <ConsentNotice v-model="accepted" />
       </view>
       <button
@@ -138,7 +142,7 @@ function call(){if(store.value.phone)uni.makePhoneCall({phoneNumber:store.value.
       <text class="result-description"
         >门店将按营业安排通过
         {{ phone.replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2") }}
-        联系你，请留意来电。</text
+        联系你，请留意来电。非营业时间提交的咨询将在门店营业后安排回复；如需尽快沟通，请直接致电。</text
       >
       <view class="receipt-info"><text>咨询编号：{{ receipt?.id }}</text><text>意向：{{ activity?.title || serviceOptions.find(s=>s.id===serviceId)?.name }}</text><text>方便联系：{{ contactTime }}</text><text>提交成功，不代表预约或活动报名已确认。</text></view>
       <view class="result-store card"
@@ -159,6 +163,7 @@ function call(){if(store.value.phone)uni.makePhoneCall({phoneNumber:store.value.
   </view>
 </template>
 <style scoped>
+.remember-contact { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin:12px 0; }
 .receipt-info{display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.8;margin:20px 0;color:var(--muted)}
 .consult-content,
 .result-content {

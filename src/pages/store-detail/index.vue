@@ -114,7 +114,7 @@ function preview(image) {
         <button class="contact-row" @click="call">
           <AppIcon name="Phone" :size="21" /><view
             ><text>{{ store.phone || "联系电话待补充" }}</text
-            ><text class="muted small">{{ store.phone ? "咨询、会员与到店协助" : "点击提交咨询，由门店与您联系" }}</text></view
+            ><text class="muted small">{{ store.phone ? "咨询与到店协助" : "点击提交咨询，由门店与您联系" }}</text></view
           ><AppIcon name="ChevronRight" :size="18" />
         </button>
       </view>

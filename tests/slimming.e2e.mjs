@@ -41,7 +41,7 @@ try {
     for (const service of expectedFor(ids)) {
       const card = page.locator('.service-card').filter({ has: page.getByText(service.name, { exact: true }) });
       assert.equal(await card.count(), 1);
-      const cardPrice = (await card.locator('.price').innerText()).replace('会员价 / 次', '').trim();
+      const cardPrice = (await card.locator('.price').innerText()).replace('参考价 / 次', '').trim();
       await card.click();
       await page.waitForURL(`**/pages/service-detail/index?id=${service.id}`);
       await page.waitForFunction(name => document.querySelector('.detail-name')?.textContent === name, service.name);
