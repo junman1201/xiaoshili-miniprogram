@@ -42,4 +42,15 @@ npm run start
 
 2026-12 起团购核销整体下线：验券、核销、撤销、核销流水查询与导出接口统一返回 `410 FEATURE_RETIRED`，不再写入任何核销、消费或积分记录，美团适配器与 `MEITUAN_*` 环境变量同步移除。`redemptions`、`visits`、`point_transactions`、`benefit_claims` 表保留，仅作历史数据留存与门店删除的历史关联校验；会员权益改为到店介绍展示。
 
-用户登录与个人资料管理保留：微信身份登录、手机号授权、称呼和选填生日；/api/auth/profile 仅更新资料，不产生积分。后台 /api/admin/users 对门店账号按咨询归属或已验证号码的历史客户关系隔离，总部可查看全部用户。
+用户登录与个人资料管理保留：微信身份登录、手机号授权、称呼和选填生日；/api/auth/profile 仅更新资料，不产生积分。后台 /api/admin/users 对门店账号按咨询归属隔离，总部可查看全部用户。
+
+## 咨询留资（2026-12）
+
+留资链路不提供手机号手动输入：
+
+1. 进入咨询页先做隐私授权（`POST /api/privacy/consent`，版本需与 `PRIVACY_VERSION` 一致）。
+2. `POST /api/consult/phone` 用微信 `getPhoneNumber` 返回的 code 换取手机号，写入 `users.phone_enc/phone_hash` 并置 `phone_verified=1`；未配置 `WECHAT_APPID/WECHAT_SECRET` 时返回 `WECHAT_NOT_CONFIGURED`。
+3. `POST /api/consult/leads` 只接收称呼、生日、项目、门店；手机号取自当前账号已验证号码，缺号返回 `PHONE_REQUIRED`。称呼与生日写回 `users`，咨询项目/门店/提交时间写入 `leads` 与 `lead_followups`，同一 `requestKey` 幂等。
+4. 后台 `/api/admin/users` 返回完整手机号（按门店范围隔离）、生日，以及该用户最近 5 条咨询的项目、门店与时间；支持按称呼或手机号搜索。
+
+H5 无法调用微信手机号授权，页面显示提示并禁用提交；授权能力仅在小程序端可用。

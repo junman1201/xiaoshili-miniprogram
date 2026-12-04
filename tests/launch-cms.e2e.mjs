@@ -28,14 +28,15 @@ try {
  await open('pages/services/index');await page.getByText('暂时无法加载',{exact:true}).waitFor();assert.equal(await page.getByText('没有找到相关项目',{exact:true}).count(),0);
  await context.unroute('**/api/bootstrap');await page.getByText('重新加载',{exact:true}).click();await page.locator('.service-card').first().waitFor();
  await open('pages/consult/index');await page.locator('.picker-input').filter({hasText:'暂不确定，想先咨询'}).waitFor();
- await page.locator('.form-card input').nth(0).fill('隔离测试用户');await page.locator('.form-card input').nth(1).fill('13912345678');
- await page.locator('.submit-button').click();assert.equal(await page.locator('.result-title').count(),0);
- await page.locator('.consent-notice .uni-checkbox-input').click();await page.locator('.submit-button').click();await page.locator('.result-title').waitFor();assert((await page.locator('.receipt-info').innerText()).includes('咨询编号'));
- assert.equal(await page.locator('.result-content button').filter({hasText:'一键致电门店'}).count(),0);
+ await page.locator('.consent-dialog').waitFor();assert((await page.locator('.consent-dialog').innerText()).includes('隐私授权'));
+ await page.getByText('同意并继续').click();await page.locator('.consent-dialog').waitFor({state:'detached'});
+ await page.locator('.form-card input').first().fill('隔离测试用户');
+ assert.equal(await page.locator('.form-card input[type="number"]').count(),0);assert.equal(await page.locator('.phone-empty').count(),1);
+ await page.locator('.submit-button').click();assert.equal(await page.locator('.result-title').count(),0);assert.equal(await page.locator('.submit-error').count(),0);
  await open('pages/member/index');await page.locator('.anniversary-cover').first().waitFor();assert.equal(await page.locator('.anniversary-cover').count(),4);
  await page.locator('.cover-next').click();await page.locator('.offer-detail[data-offer="anniversary-20000"]').waitFor();
  await page.screenshot({path:output+'/activities-mobile.png',fullPage:true});
- await page.locator('.offer-consult').click();await page.waitForURL('**/pages/consult/index?activity=anniversary-20000');await page.locator('.activity-consult-note').waitFor();await page.waitForFunction(()=>document.querySelector('textarea')?.value.includes('20,000'));assert.equal(await page.getByText('意向项目',{exact:true}).count(),0);
+ await page.locator('.offer-consult').click();await page.waitForURL('**/pages/consult/index?activity=anniversary-20000');await page.locator('.activity-consult-note').waitFor();assert((await page.locator('.activity-consult-note').innerText()).includes('20,000'));assert.equal(await page.getByText('意向项目',{exact:true}).count(),0);
  // Full admin UI path, upload a real raster and publish a new service in the isolated database.
  await open('pages/admin/login');await page.locator('.field input').nth(0).fill('admin');await page.locator('.field input').nth(1).fill('Xsl@2026');await page.locator('.login-button').click();await page.waitForURL('**/pages/admin/dashboard');
  await open('pages/admin/projects');await page.locator('.project-toolbar .primary-button').click();

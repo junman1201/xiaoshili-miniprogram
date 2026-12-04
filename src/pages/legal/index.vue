@@ -9,7 +9,7 @@ function withdraw() {
   uni.showModal({
     title: "撤回授权",
     content:
-      "撤回后将清除本机联系资料，你可以继续浏览公开内容。已发生的业务记录将按法律要求与隐私政策处理。",
+      "撤回后将退出登录并清除本机缓存，你可以继续浏览公开内容。已发生的业务记录将按法律要求与隐私政策处理。",
     success: async (result) => {
       if (!result.confirm) return;
       try {if(uni.getStorageSync('userToken'))await request('/privacy/consent',{method:'DELETE'});}catch(e){toast('撤回暂未完成，请重试');return;}
@@ -40,13 +40,13 @@ function withdraw() {
         <text class="legal-title">小室里隐私政策</text>
         <text class="legal-heading">1. 我们收集的信息</text
         ><text class="legal-paragraph"
-          >浏览公开内容无需提供个人信息。微信登录用于识别你的账号；你可主动保存称呼、授权绑定手机号及选填生日，用于个人资料管理、门店联系和生日关怀。提交咨询时，我们收集你主动填写的称呼、联系电话、意向门店与项目、方便联系的时间和咨询内容。门店导航会在你确认后使用位置信息。</text
+          >浏览公开内容无需提供个人信息。微信登录用于识别你的账号；你可主动保存称呼及选填生日，用于个人资料管理、门店联系和生日关怀。提交咨询时，我们收集你填写的称呼、经微信授权获取的手机号、选填生日，以及意向门店与项目、提交时间。门店导航会在你确认后使用位置信息。</text
         >
         <text class="legal-heading">2. 信息如何使用</text
         ><text class="legal-paragraph"
-          >以上信息仅用于账号与资料管理、咨询回复、门店跟进和咨询统计。手机号在服务端加密存储，管理列表脱敏展示。未经另行同意，我们不会将个人信息用于无关营销。</text
+          >以上信息仅用于账号与资料管理、咨询回复、门店跟进和咨询统计。手机号在服务端加密存储，仅在跟进对应咨询时由所属门店与总部运营查看，按门店范围隔离。未经另行同意，我们不会将个人信息用于无关营销。</text
         >
-        <text class="legal-heading">3. 本机联系信息</text><text class="legal-paragraph">仅在你主动勾选“记住本机联系信息”后，在本机保存称呼和联系电话，方便下次咨询。你可以随时通过下方按钮清除。</text>
+        <text class="legal-heading">3. 手机号授权</text><text class="legal-paragraph">咨询页的手机号通过微信“手机号快速验证”授权获取，页面不提供手动输入，也不在本机保存手机号明文。你可以拒绝授权，拒绝后仍可浏览公开内容或直接致电门店。</text>
         <text class="legal-heading">4. 保存与删除</text
         ><text class="legal-paragraph"
           >账号资料在你使用账号期间保存，咨询资料仅在回复与跟进所需期间保存；如需查询、更正或删除，请联系所选门店核验处理。此前已产生且需要依法留存的业务记录，到期后删除或匿名化。</text
@@ -59,7 +59,7 @@ function withdraw() {
           class="danger-button full-button withdraw-button"
           @click="withdraw"
         >
-          清除本机联系信息并撤回授权
+          撤回授权并清除本机登录状态
         </button>
       </view>
       <view v-else>

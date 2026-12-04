@@ -126,11 +126,19 @@ try {
   await page.locator('.offer-title').filter({ hasText: '20,000' }).waitFor();
   await page.locator('.offer-consult').first().click();
   await page.waitForURL('**/pages/consult/index?activity=anniversary-20000');
-  await page.waitForFunction(() => (document.querySelector('textarea')?.value || '').includes('想了解'));
-  const consultNotes = await page.locator('textarea').inputValue();
-  if (!consultNotes.includes('12 周年店庆')) throw Error('活动咨询未携带主题');
+  // 咨询留资：先隐私授权，再出现微信手机号授权（H5 不提供手动输入）
+  await page.evaluate(() => localStorage.removeItem('privacyAgreed'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('.consent-dialog').waitFor();
+  if (!(await page.locator('.consent-dialog').innerText()).includes('隐私授权'))
+    throw Error('咨询页未先弹出隐私授权');
+  await page.getByText('同意并继续').click();
+  await page.locator('.consent-dialog').waitFor({ state: 'detached' });
   if (!(await page.locator('.activity-consult-note').innerText()).includes('12 周年店庆'))
     throw Error('活动咨询未展示活动说明');
+  if (await page.locator('textarea').count()) throw Error('咨询表单仍保留多余的多行输入');
+  if (await page.locator('.form-card input[type="number"]').count())
+    throw Error('咨询表单仍允许手动输入手机号');
   if (await page.getByText('意向项目', {exact:true}).count()) throw Error('活动咨询错误绑定护理项目');
   if (errors.length) throw new Error(`浏览器错误：${errors.join("\n")}`);
   console.log(

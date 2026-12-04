@@ -50,7 +50,7 @@ app.use((req,res,next) => {
 const rates = new Map();
 app.use('/api', (req,res,next) => {
   if (req.method === 'GET') return next();
-  const limit=req.path==='/auth/staff'?20:req.path==='/leads'?15:180;
+  const limit=req.path==='/auth/staff'?20:['/leads','/consult/leads','/consult/phone'].includes(req.path)?15:180;
   const key=req.ip+':'+req.path;
   const now=Date.now();
   if(rates.size>10000) for(const [k,v] of rates) if(v.until<now) rates.delete(k);
@@ -105,6 +105,59 @@ function bindUserContact(userId, name, phone) {
     hashPhone(phone),
     userId,
   );
+}
+
+const birthdayError = (birthday) => {
+  if (!birthday) return "";
+  const parsed = new Date(`${birthday}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(birthday) ||
+    !Number.isFinite(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 10) !== birthday ||
+    birthday > today() ||
+    birthday < "1900-01-01"
+  )
+    return "请选择有效生日";
+  return "";
+};
+
+// 用 getPhoneNumber 返回的 code 换取手机号；未配置 AppID 时抛出可识别的错误码。
+async function wechatPhoneByCode(code) {
+  const fail = (message, errorCode) => {
+    const error = new Error(message);
+    error.code = errorCode;
+    throw error;
+  };
+  if (!process.env.WECHAT_APPID || !process.env.WECHAT_SECRET)
+    fail("微信手机号授权尚未配置", "WECHAT_NOT_CONFIGURED");
+  if (!/^[A-Za-z0-9_-]{8,256}$/.test(String(code || "")))
+    fail("手机号授权凭证无效，请重新授权", "INVALID_PHONE_CODE");
+  const tokenUrl = new URL("https://api.weixin.qq.com/cgi-bin/token");
+  tokenUrl.search = new URLSearchParams({
+    grant_type: "client_credential",
+    appid: process.env.WECHAT_APPID,
+    secret: process.env.WECHAT_SECRET,
+  });
+  const tokenResult = await (
+    await fetch(tokenUrl, { signal: AbortSignal.timeout(10000) })
+  ).json();
+  if (!tokenResult.access_token)
+    fail(tokenResult.errmsg || "微信访问凭证获取失败", "WECHAT_TOKEN_FAILED");
+  const result = await (
+    await fetch(
+      `https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=${tokenResult.access_token}`,
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(10000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      },
+    )
+  ).json();
+  const phone = cleanPhone(result.phone_info?.purePhoneNumber || "");
+  if (!validPhone(phone))
+    fail(result.errmsg || "手机号授权失败", "PHONE_AUTH_FAILED");
+  return phone;
 }
 
 function scopeCondition(req, alias = "") {
@@ -191,30 +244,9 @@ app.post(
   requireUser,
   consentRequired,
   asyncRoute(async (req, res) => {
-    if (!process.env.WECHAT_APPID || !process.env.WECHAT_SECRET)
-      return badRequest(res, "微信手机号授权尚未配置", "WECHAT_NOT_CONFIGURED");
-    const tokenUrl = new URL("https://api.weixin.qq.com/cgi-bin/token");
-    tokenUrl.search = new URLSearchParams({
-      grant_type: "client_credential",
-      appid: process.env.WECHAT_APPID,
-      secret: process.env.WECHAT_SECRET,
-    });
-    const tokenResult = await (await fetch(tokenUrl, {signal:AbortSignal.timeout(10000)})).json();
-    if (!tokenResult.access_token)
-      return badRequest(res, tokenResult.errmsg || "微信访问凭证获取失败");
-    const response = await fetch(
-      `https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=${tokenResult.access_token}`,
-      {
-        method: "POST",
-        signal: AbortSignal.timeout(10000),
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: req.body.code }),
-      },
-    );
-    const result = await response.json();
-    const phone = result.phone_info?.purePhoneNumber;
-    if (!phone) return badRequest(res, result.errmsg || "手机号授权失败");
+    let phone;
     try {
+      phone = await wechatPhoneByCode(req.body.code);
       bindUserContact(req.session.user.id, req.body.name || "微信用户", phone);
       db.prepare("UPDATE users SET phone_verified=1 WHERE id=?").run(req.session.user.id);
       const user = db
@@ -222,7 +254,7 @@ app.post(
         .get(req.session.user.id);
       res.json({ data: { user: publicUser(user), phone } });
     } catch (error) {
-      badRequest(res, error.message);
+      badRequest(res, error.message, error.code || "VALIDATION_ERROR");
     }
   }),
 );
@@ -306,6 +338,26 @@ app.get("/api/stores/:id", (req, res) => {
   res.json({ data: { store: publicStore(store), services } });
 });
 
+function consultTargetError({ storeId, serviceId, activityId }) {
+  const store = db
+    .prepare("SELECT id,name FROM stores WHERE id=? AND active=1")
+    .get(Number(storeId) || 0);
+  if (!store) return { message: "请选择有效门店" };
+  if (
+    serviceId &&
+    !db.prepare("SELECT id FROM services WHERE id=? AND active=1").get(Number(serviceId) || 0)
+  )
+    return { message: "该项目已下架，请重新选择" };
+  if (activityId) {
+    const activity = getActivity(String(activityId));
+    if (!activity || activity.phase !== "available")
+      return { message: "活动已结束、未开始或已下架" };
+    if (activity.storeIds.length && !activity.storeIds.includes(Number(storeId)))
+      return { message: "该门店不参与此活动" };
+  }
+  return { store };
+}
+
 app.post("/api/leads", requireUser, consentRequired, (req, res) => {
   const {name,storeId,serviceId,activityId,contactTime='',notes='',source='direct'}=req.body;
   const phone=cleanPhone(req.body.phone);
@@ -333,6 +385,107 @@ app.post("/api/leads", requireUser, consentRequired, (req, res) => {
   })();
   res.status(201).json({data:{id,message:'已收到你的咨询，门店将按营业安排联系你'}});
 });
+
+// 咨询留资：第一步用微信 getPhoneNumber 的 code 换手机号并绑定账号，
+// 客户全程不需要手动输入手机号。
+app.post(
+  "/api/consult/phone",
+  requireUser,
+  consentRequired,
+  asyncRoute(async (req, res) => {
+    try {
+      const phone = await wechatPhoneByCode(req.body.code);
+      const provided = String(req.body.name || "").trim();
+      const current = String(req.session.user.name || "").trim();
+      const name = provided || (current && current !== "访客" ? current : "微信用户");
+      bindUserContact(req.session.user.id, name, phone);
+      db.prepare("UPDATE users SET phone_verified=1 WHERE id=?").run(req.session.user.id);
+      const user = db.prepare("SELECT * FROM users WHERE id=?").get(req.session.user.id);
+      res.json({ data: { user: publicUser(user), phone: maskPhone(phone) } });
+    } catch (error) {
+      badRequest(res, error.message, error.code || "VALIDATION_ERROR");
+    }
+  }),
+);
+
+// 咨询留资：称呼、生日写回用户表，咨询项目、门店、提交时间写入咨询线索。
+app.post("/api/consult/leads", requireUser, consentRequired, (req, res) => {
+  const user = req.session.user;
+  const name = String(req.body.name || "").trim();
+  if (!name || name.length > 50) return badRequest(res, "请填写不超过 50 字的称呼");
+  const birthday = String(req.body.birthday || "").trim();
+  const birthdayProblem = birthdayError(birthday);
+  if (birthdayProblem) return badRequest(res, birthdayProblem);
+  if (birthday && user.birthday && user.birthday !== birthday)
+    return badRequest(res, "生日已保存，如需修改请联系门店核验");
+  const phone = user.phone_verified ? cleanPhone(decrypt(user.phone_enc)) : "";
+  if (!validPhone(phone))
+    return res.status(400).json({
+      error: { code: "PHONE_REQUIRED", message: "请先使用微信手机号授权，再提交咨询" },
+    });
+  const { storeId, serviceId, activityId } = req.body;
+  const target = consultTargetError({ storeId, serviceId, activityId });
+  if (target.message) return badRequest(res, target.message);
+  const key = String(req.body.requestKey || "");
+  if (key && !/^[a-zA-Z0-9_-]{16,100}$/.test(key)) return badRequest(res, "提交标识无效");
+  const activity = activityId ? getActivity(String(activityId)) : null;
+  const notes = activity
+    ? `想了解「${activity.title}」的具体内容、参与条件及适用时间。`
+    : "";
+  const fingerprint = crypto
+    .createHash("sha256")
+    .update(
+      JSON.stringify([name, birthday, phone, Number(storeId), Number(serviceId) || null, activityId || null]),
+    )
+    .digest("hex");
+  const previous = key
+    ? db
+        .prepare("SELECT id,request_fingerprint FROM leads WHERE user_id=? AND request_key=?")
+        .get(user.id, key)
+    : null;
+  if (previous) {
+    if (previous.request_fingerprint !== fingerprint)
+      return res
+        .status(409)
+        .json({ error: { code: "DUPLICATE_KEY", message: "内容已变更，请重新提交" } });
+    return res.json({
+      data: { id: previous.id, user: publicUser(user), message: "已收到你的咨询" },
+    });
+  }
+  const id = db.transaction(() => {
+    db.prepare(
+      "UPDATE users SET name=?,birthday=COALESCE(NULLIF(?,''),birthday) WHERE id=?",
+    ).run(name, birthday, user.id);
+    const result = db
+      .prepare(
+        "INSERT INTO leads(user_id,name,phone_enc,phone_hash,store_id,service_id,contact_time,notes,source,request_key,request_fingerprint,activity_id,consent_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      )
+      .run(
+        user.id,
+        name,
+        encrypt(phone),
+        hashPhone(phone),
+        Number(storeId),
+        Number(serviceId) || null,
+        "",
+        notes,
+        activity ? `activity:${activity.id}` : "direct",
+        key || null,
+        fingerprint,
+        activityId || null,
+        PRIVACY_VERSION,
+      );
+    db.prepare("INSERT INTO lead_followups(lead_id,status,notes) VALUES (?,'pending','用户提交咨询')").run(
+      result.lastInsertRowid,
+    );
+    return Number(result.lastInsertRowid);
+  })();
+  const saved = db.prepare("SELECT * FROM users WHERE id=?").get(user.id);
+  res.status(201).json({
+    data: { id, user: publicUser(saved), message: "已收到你的咨询，门店将按营业安排联系你" },
+  });
+});
+
 
 app.post("/api/events", (req, res) => {
   const allowed = [
@@ -366,11 +519,35 @@ app.all([
 
 app.get('/api/admin/users', requireStaff, (req,res) => {
   const storeId=req.account.store_id;
-  const scope=req.account.role==='admin' ? '1=1' : `EXISTS (SELECT 1 FROM leads l WHERE l.user_id=u.id AND l.store_id=?) OR (u.phone_verified=1 AND EXISTS (SELECT 1 FROM customers c WHERE c.phone_hash=u.phone_hash AND c.store_id=?))`;
-  let users=db.prepare(`SELECT u.* FROM users u WHERE ${scope} ORDER BY u.id DESC`).all(...(req.account.role==='admin'?[]:[storeId,storeId]));
+  const isAdmin=req.account.role==='admin';
+  // 店长只看得到本店产生过咨询的用户
+  const scope=isAdmin ? '1=1' : 'EXISTS (SELECT 1 FROM leads l WHERE l.user_id=u.id AND l.store_id=?)';
+  let users=db.prepare(`SELECT u.* FROM users u WHERE ${scope} ORDER BY u.id DESC`).all(...(isAdmin?[]:[storeId]));
   const search=String(req.query.search||'').trim().slice(0,50);
-  if(search) users=users.filter(u=>u.name.includes(search)||decrypt(u.phone_enc).includes(search));
-  res.json({data:users.map(u=>({...publicUser(u),createdAt:u.created_at}))});
+  if(search) users=users.filter(u=>String(u.name||'').includes(search)||decrypt(u.phone_enc).includes(search));
+  // 每个用户最近的咨询：项目、门店、提交时间
+  const ids=users.map(u=>u.id);
+  const consults=ids.length ? db.prepare(
+    `SELECT l.user_id,l.created_at,l.service_id,l.store_id,s.name store_name,v.name service_name
+       FROM leads l JOIN stores s ON s.id=l.store_id LEFT JOIN services v ON v.id=l.service_id
+      WHERE l.user_id IN (${ids.map(()=>'?').join(',')})${isAdmin?'':' AND l.store_id=?'}
+      ORDER BY l.created_at DESC, l.id DESC`,
+  ).all(...ids,...(isAdmin?[]:[storeId])) : [];
+  const grouped=new Map();
+  for(const row of consults){
+    const list=grouped.get(row.user_id)||[];
+    if(list.length<5) list.push({service:row.service_name||'',store:row.store_name,createdAt:row.created_at});
+    grouped.set(row.user_id,list);
+  }
+  res.json({data:users.map(u=>({
+    id:u.id,
+    name:u.name,
+    phone:decrypt(u.phone_enc)||'',
+    phoneVerified:Boolean(u.phone_verified),
+    birthday:u.birthday||'',
+    createdAt:u.created_at,
+    consults:grouped.get(u.id)||[],
+  }))});
 });
 
 app.get('/api/admin/dashboard', requireStaff, (req, res) => {
